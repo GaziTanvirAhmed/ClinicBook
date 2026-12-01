@@ -1,0 +1,64 @@
+@model ManageSlotsViewModel
+@{
+    ViewData["Title"] = "Time slots";
+}
+
+<a asp-controller="ManageDoctors" asp-action="Index" class="d-inline-block mb-3">&larr; Manage doctors</a>
+
+<h1 class="h3 mb-3">Time slots: @Model.Doctor.Name</h1>
+
+<partial name="_Messages" />
+
+<form asp-action="Add" asp-route-doctorId="@Model.Doctor.Id" method="post" class="row g-2 align-items-end mb-4">
+    <div class="col-sm-5 col-lg-4">
+        <label asp-for="NewSlot.StartsAt" class="form-label"></label>
+        <input asp-for="NewSlot.StartsAt" type="datetime-local" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Add time</button>
+    </div>
+    <div class="col-12">
+        <span asp-validation-for="NewSlot.StartsAt" class="text-danger"></span>
+    </div>
+</form>
+
+@if (Model.Slots.Count == 0)
+{
+    <div class="alert alert-info">No times from today onward.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>State</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var slot in Model.Slots)
+                {
+                    <tr>
+                        <td>@slot.StartsAt.ForDisplay()</td>
+                        <td>@(slot.IsBooked ? "Booked" : slot.StartsAt <= DateTime.Now ? "Passed" : "Free")</td>
+                        <td class="text-end">
+                            @if (slot.Appointments.Count == 0)
+                            {
+                                <form asp-action="Delete" asp-route-id="@slot.Id" method="post"
+                                      onsubmit="return confirm('Delete this time?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,26 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace ClinicBook.Models;
+
+// One row in the Doctors table.
+// The [..] attributes are validation rules and database limits.
+public class Doctor
+{
+    public int Id { get; set; }
+
+    [Required, StringLength(100)]
+    public string Name { get; set; } = "";
+
+    [Required, StringLength(60)]
+    public string Specialty { get; set; } = "";
+
+    [StringLength(500)]
+    public string? About { get; set; }
+
+    [Display(Name = "Visiting hours"), Required, StringLength(100)]
+    public string VisitingHours { get; set; } = "";
+
+    // Whole taka. SQLite cannot sort decimal columns, and these fees have no paisa.
+    [Display(Name = "Consultation fee (Tk)"), Range(0, 100000)]
+    public int Fee { get; set; }
+}

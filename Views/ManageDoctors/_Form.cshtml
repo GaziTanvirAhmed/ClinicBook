@@ -1,0 +1,30 @@
+@model Doctor
+@* The input fields shared by the Create and Edit pages. *@
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Specialty" class="form-label"></label>
+    <input asp-for="Specialty" class="form-control" />
+    <span asp-validation-for="Specialty" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="VisitingHours" class="form-label"></label>
+    <input asp-for="VisitingHours" class="form-control" placeholder="Sat to Wed, 5 PM - 9 PM" />
+    <span asp-validation-for="VisitingHours" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Fee" class="form-label"></label>
+    <input asp-for="Fee" class="form-control" />
+    <span asp-validation-for="Fee" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="About" class="form-label"></label>
+    <textarea asp-for="About" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="About" class="text-danger"></span>
+</div>

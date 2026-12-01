@@ -1,0 +1,114 @@
+using System.Security.Claims;
+using ClinicBook.Data;
+using ClinicBook.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClinicBook.Controllers;
+
+// The patient's side: book a slot, see my bookings, cancel my booking.
+[Authorize]
+[AutoValidateAntiforgeryToken]
+public class AppointmentsController(ApplicationDbContext db) : Controller
+{
+    private const int SqliteUniqueError = 2067;
+
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+    // Only my own appointments.
+    public async Task<IActionResult> Index()
+        => View(await db.Appointments.AsNoTracking()
+            .Include(a => a.TimeSlot!).ThenInclude(s => s.Doctor)
+            .Where(a => a.UserId == UserId)
+            .OrderByDescending(a => a.TimeSlot!.StartsAt)
+            .ToListAsync());
+
+    public async Task<IActionResult> Book(int slotId)
+    {
+        var slot = await FindSlot(slotId);
+        if (slot is null) return NotFound();
+        if (!IsFree(slot)) return SlotTaken(slot);
+
+        return View(new BookingViewModel { SlotId = slot.Id, Slot = slot });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Book(BookingViewModel model)
+    {
+        // Check again: the page may have been open for a long time.
+        var slot = await FindSlot(model.SlotId);
+        if (slot is null) return NotFound();
+        if (!IsFree(slot)) return SlotTaken(slot);
+
+        if (!ModelState.IsValid)
+        {
+            model.Slot = slot;
+            return View(model);
+        }
+
+        db.Appointments.Add(new Appointment
+        {
+            TimeSlotId = slot.Id,
+            UserId = UserId, // from the login, never from the form
+            PatientName = model.PatientName.Trim(),
+            Phone = model.Phone,
+        });
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueError })
+        {
+            // Two people passed the check above at the same moment.
+            // The unique index let only the first one in.
+            return SlotTaken(slot);
+        }
+
+        TempData["Message"] = "Your appointment request was sent. The clinic will confirm it.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Cancel(int id)
+    {
+        // "a.UserId == userId" stops one patient cancelling another's booking.
+        var userId = UserId;
+        var now = DateTime.Now;
+        var changed = await db.Appointments
+            .Where(a => a.Id == id && a.UserId == userId
+                && a.Status != AppointmentStatus.Cancelled && a.TimeSlot!.StartsAt > now)
+            .ExecuteUpdateAsync(set => set.SetProperty(a => a.Status, AppointmentStatus.Cancelled));
+
+        if (changed == 1)
+        {
+            TempData["Message"] = "Your appointment was cancelled.";
+        }
+        else if (await db.Appointments.AnyAsync(a => a.Id == id && a.UserId == userId))
+        {
+            TempData["Error"] = "This appointment can no longer be cancelled.";
+        }
+        else
+        {
+            return NotFound();
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private Task<TimeSlot?> FindSlot(int id)
+        => db.TimeSlots.AsNoTracking()
+            .Include(s => s.Doctor)
+            .Include(s => s.Appointments)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+    private static bool IsFree(TimeSlot slot) => slot.StartsAt > DateTime.Now && !slot.IsBooked;
+
+    private RedirectToActionResult SlotTaken(TimeSlot slot)
+    {
+        TempData["Error"] = "Sorry, that time is no longer available. Please choose another one.";
+        return RedirectToAction("Details", "Doctors", new { id = slot.DoctorId });
+    }
+}

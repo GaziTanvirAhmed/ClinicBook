@@ -1,0 +1,10 @@
+@model AppointmentStatus
+@{
+    var color = Model switch
+    {
+        AppointmentStatus.Confirmed => "text-bg-success",
+        AppointmentStatus.Cancelled => "text-bg-secondary",
+        _ => "text-bg-warning",
+    };
+}
+<span class="badge @color">@Model</span>

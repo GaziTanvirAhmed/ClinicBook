@@ -1,0 +1,46 @@
+@model List<Doctor>
+@{
+    ViewData["Title"] = "Manage doctors";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Manage doctors</h1>
+    <a asp-action="Create" class="btn btn-primary">Add doctor</a>
+</div>
+
+<partial name="_Messages" />
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">There are no doctors yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Specialty</th>
+                    <th class="text-end">Fee (Tk)</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var doctor in Model)
+                {
+                    <tr>
+                        <td>@doctor.Name</td>
+                        <td>@doctor.Specialty</td>
+                        <td class="text-end">@doctor.Fee</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="ManageSlots" asp-action="Index" asp-route-doctorId="@doctor.Id" class="btn btn-sm btn-outline-secondary">Times</a>
+                            <a asp-action="Edit" asp-route-id="@doctor.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@doctor.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

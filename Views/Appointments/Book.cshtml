@@ -1,0 +1,32 @@
+@model BookingViewModel
+@{
+    ViewData["Title"] = "Book appointment";
+}
+
+<h1 class="h3 mb-3">Book appointment</h1>
+
+<div class="alert alert-light border col-lg-7">
+    <div class="fw-semibold">@Model.Slot!.Doctor!.Name (@Model.Slot.Doctor.Specialty)</div>
+    <div>@Model.Slot.StartsAt.ForDisplay()</div>
+    <div>Fee: @Model.Slot.Doctor.Fee Tk</div>
+</div>
+
+<form asp-action="Book" method="post" class="col-lg-7">
+    <input type="hidden" asp-for="SlotId" />
+    <div class="mb-3">
+        <label asp-for="PatientName" class="form-label"></label>
+        <input asp-for="PatientName" class="form-control" autocomplete="name" />
+        <span asp-validation-for="PatientName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Phone" class="form-label"></label>
+        <input asp-for="Phone" class="form-control" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" />
+        <span asp-validation-for="Phone" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Request appointment</button>
+    <a asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Slot.DoctorId" class="btn btn-outline-secondary">Back</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
