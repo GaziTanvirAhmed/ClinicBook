@@ -35,6 +35,9 @@
                         @if (User.IsInRole(ClinicBook.Data.AdminSetup.Role))
                         {
                             <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="ManageDoctors" asp-action="Index">Manage doctors</a>
                             </li>
                             <li class="nav-item">

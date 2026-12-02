@@ -1,26 +1,79 @@
 @model ManageSlotsViewModel
 @{
     ViewData["Title"] = "Time slots";
+    // The week starts on Saturday here.
+    DayOfWeek[] weekDays = [DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday];
 }
 
 <a asp-controller="ManageDoctors" asp-action="Index" class="d-inline-block mb-3">&larr; Manage doctors</a>
 
-<h1 class="h3 mb-3">Time slots: @Model.Doctor.Name</h1>
+<h1 class="h3 mb-1">Time slots: @Model.Doctor.Name</h1>
+<p class="text-secondary">Visiting hours: @Model.Doctor.VisitingHours</p>
 
 <partial name="_Messages" />
 
-<form asp-action="Add" asp-route-doctorId="@Model.Doctor.Id" method="post" class="row g-2 align-items-end mb-4">
-    <div class="col-sm-5 col-lg-4">
-        <label asp-for="NewSlot.StartsAt" class="form-label"></label>
-        <input asp-for="NewSlot.StartsAt" type="datetime-local" class="form-control" />
-    </div>
-    <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Add time</button>
-    </div>
-    <div class="col-12">
-        <span asp-validation-for="NewSlot.StartsAt" class="text-danger"></span>
-    </div>
-</form>
+<div class="panel mb-4">
+    <h2 class="h5">Make times from a weekly schedule</h2>
+    <p class="text-secondary small mb-3">Choose the days and hours once. The times are made for you. Times that already exist are skipped.</p>
+    <form asp-action="Generate" asp-route-doctorId="@Model.Doctor.Id" method="post">
+        <div class="mb-3">
+            <div class="form-label">Days</div>
+            @foreach (var day in weekDays)
+            {
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" name="Schedule.Days" value="@((int)day)" id="day-@((int)day)"
+                           checked="@Model.Schedule.Days.Contains(day)" />
+                    <label class="form-check-label" for="day-@((int)day)">@day.ToString()[..3]</label>
+                </div>
+            }
+            <div><span asp-validation-for="Schedule.Days" class="text-danger"></span></div>
+        </div>
+        <div class="row g-3 align-items-start">
+            <div class="col-6 col-md-3">
+                <label asp-for="Schedule.StartTime" class="form-label"></label>
+                <input asp-for="Schedule.StartTime" type="time" class="form-control" />
+                <span asp-validation-for="Schedule.StartTime" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Schedule.EndTime" class="form-label"></label>
+                <input asp-for="Schedule.EndTime" type="time" class="form-control" />
+                <span asp-validation-for="Schedule.EndTime" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="Schedule.Minutes" class="form-label"></label>
+                <select asp-for="Schedule.Minutes" asp-items="@(ScheduleForm.AllowedMinutes.Select(m => new SelectListItem(m + " min", m.ToString())))" class="form-select"></select>
+                <span asp-validation-for="Schedule.Minutes" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="Schedule.FromDate" class="form-label"></label>
+                <input asp-for="Schedule.FromDate" type="date" class="form-control" />
+                <span asp-validation-for="Schedule.FromDate" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-2">
+                <label asp-for="Schedule.Weeks" class="form-label">For how many weeks</label>
+                <input asp-for="Schedule.Weeks" type="number" min="1" max="8" class="form-control" />
+                <span asp-validation-for="Schedule.Weeks" class="text-danger"></span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">Make times</button>
+    </form>
+</div>
+
+<div class="panel mb-4">
+    <h2 class="h5">Add one time</h2>
+    <form asp-action="Add" asp-route-doctorId="@Model.Doctor.Id" method="post" class="row g-2 align-items-end">
+        <div class="col-sm-5 col-lg-4">
+            <label asp-for="NewSlot.StartsAt" class="form-label"></label>
+            <input asp-for="NewSlot.StartsAt" type="datetime-local" class="form-control" />
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">Add time</button>
+        </div>
+        <div class="col-12">
+            <span asp-validation-for="NewSlot.StartsAt" class="text-danger"></span>
+        </div>
+    </form>
+</div>
 
 @if (Model.Slots.Count == 0)
 {

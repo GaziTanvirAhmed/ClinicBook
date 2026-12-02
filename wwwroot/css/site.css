@@ -148,3 +148,62 @@ body {
     transition: none;
   }
 }
+
+
+/* ---- Admin dashboard ---- */
+.panel {
+  background: #ffffff;
+  border: 1px solid #e3e9f0;
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.stat-attention {
+  border-color: #f5b942;
+  background: #fffaf0;
+}
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.bar-label {
+  flex: 0 0 5.5rem;
+  font-size: 0.9rem;
+  color: #3b5166;
+}
+
+.bar-label-wide {
+  flex-basis: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-track {
+  flex: 1 1 auto;
+  height: 0.9rem;
+  background: #eef2f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: #0d6efd;
+  border-radius: 999px;
+}
+
+.bar-fill-green {
+  background: #12a37f;
+}
+
+.bar-value {
+  flex: 0 0 2rem;
+  text-align: right;
+  font-weight: 600;
+  color: #14304a;
+}

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ClinicBook.Data;
+using ClinicBook.Services;
+using Microsoft.AspNetCore.Identity.UI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,11 +12,19 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-// This demo has no email sender, so new accounts cannot be asked to confirm their email.
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = false)
+// Email settings: see the "Email" section in appsettings.json.
+builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email"));
+var requireConfirmed = builder.Configuration.GetValue<bool>("Email:RequireConfirmedAccount");
+builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = requireConfirmed)
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
+
+// These come after AddDefaultIdentity, so our sender replaces the do-nothing one.
+builder.Services.AddTransient<SmtpEmailSender>();
+builder.Services.AddTransient<IEmailSender>(sp => sp.GetRequiredService<SmtpEmailSender>());
+builder.Services.AddScoped<AppointmentMailer>();
+builder.Services.AddHostedService<ReminderService>();
 
 var app = builder.Build();
 

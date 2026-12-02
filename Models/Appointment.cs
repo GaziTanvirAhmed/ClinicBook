@@ -27,4 +27,7 @@ public class Appointment
     public string Phone { get; set; } = "";
 
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
+
+    // When the reminder email was sent. Empty means not sent yet.
+    public DateTime? ReminderSentAt { get; set; }
 }

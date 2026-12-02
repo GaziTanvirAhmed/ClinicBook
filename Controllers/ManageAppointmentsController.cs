@@ -1,5 +1,6 @@
 using ClinicBook.Data;
 using ClinicBook.Models;
+using ClinicBook.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,7 +9,7 @@ namespace ClinicBook.Controllers;
 
 [Authorize(Roles = AdminSetup.Role)]
 [AutoValidateAntiforgeryToken]
-public class ManageAppointmentsController(ApplicationDbContext db) : Controller
+public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMailer mailer) : Controller
 {
     // Appointments from today onward, the nearest first.
     public async Task<IActionResult> Index()
@@ -41,6 +42,7 @@ public class ManageAppointmentsController(ApplicationDbContext db) : Controller
 
         if (changed == 1)
         {
+            await mailer.SendAsync(id, to == AppointmentStatus.Confirmed ? AppointmentEmail.Confirmed : AppointmentEmail.CancelledByClinic);
             TempData["Message"] = $"Appointment {to.ToString().ToLowerInvariant()}.";
         }
         else if (await db.Appointments.AnyAsync(a => a.Id == id))

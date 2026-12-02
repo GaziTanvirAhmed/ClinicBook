@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using ClinicBook.Data;
 using ClinicBook.Models;
+using ClinicBook.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -11,7 +12,7 @@ namespace ClinicBook.Controllers;
 // The patient's side: book a slot, see my bookings, cancel my booking.
 [Authorize]
 [AutoValidateAntiforgeryToken]
-public class AppointmentsController(ApplicationDbContext db) : Controller
+public class AppointmentsController(ApplicationDbContext db, AppointmentMailer mailer) : Controller
 {
     private const int SqliteUniqueError = 2067;
 
@@ -48,13 +49,14 @@ public class AppointmentsController(ApplicationDbContext db) : Controller
             return View(model);
         }
 
-        db.Appointments.Add(new Appointment
+        var appointment = new Appointment
         {
             TimeSlotId = slot.Id,
             UserId = UserId, // from the login, never from the form
             PatientName = model.PatientName.Trim(),
             Phone = model.Phone,
-        });
+        };
+        db.Appointments.Add(appointment);
 
         try
         {
@@ -67,6 +69,7 @@ public class AppointmentsController(ApplicationDbContext db) : Controller
             return SlotTaken(slot);
         }
 
+        await mailer.SendAsync(appointment.Id, AppointmentEmail.Requested);
         TempData["Message"] = "Your appointment request was sent. The clinic will confirm it.";
         return RedirectToAction(nameof(Index));
     }
@@ -84,6 +87,7 @@ public class AppointmentsController(ApplicationDbContext db) : Controller
 
         if (changed == 1)
         {
+            await mailer.SendAsync(id, AppointmentEmail.CancelledByPatient);
             TempData["Message"] = "Your appointment was cancelled.";
         }
         else if (await db.Appointments.AnyAsync(a => a.Id == id && a.UserId == userId))

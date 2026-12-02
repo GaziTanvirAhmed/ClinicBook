@@ -16,7 +16,7 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
     // GET /ManageSlots?doctorId=3
     public async Task<IActionResult> Index(int doctorId)
     {
-        var model = await BuildModel(doctorId, new NewSlot());
+        var model = await BuildModel(doctorId, new NewSlot(), new ScheduleForm());
         return model is null ? NotFound() : View(model);
     }
 
@@ -47,7 +47,57 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
             }
         }
 
-        return View(nameof(Index), await BuildModel(doctorId, newSlot));
+        return View(nameof(Index), await BuildModel(doctorId, newSlot, new ScheduleForm()));
+    }
+
+    // Makes many times at once from a weekly schedule. Times the doctor already has are skipped.
+    [HttpPost]
+    public async Task<IActionResult> Generate(int doctorId, [Bind(Prefix = nameof(ManageSlotsViewModel.Schedule))] ScheduleForm schedule)
+    {
+        if (!await db.Doctors.AnyAsync(d => d.Id == doctorId)) return NotFound();
+
+        var wanted = ModelState.IsValid ? schedule.BuildTimes(DateTime.Now) : [];
+        if (ModelState.IsValid && wanted.Count > ScheduleForm.MaxNewTimes)
+        {
+            ModelState.AddModelError("Schedule.Weeks", $"That makes {wanted.Count} times. Please make at most {ScheduleForm.MaxNewTimes} at once.");
+        }
+
+        if (ModelState.IsValid)
+        {
+            var first = wanted.Count > 0 ? wanted.Min() : DateTime.Now;
+            var last = wanted.Count > 0 ? wanted.Max() : DateTime.Now;
+            var existing = (await db.TimeSlots.AsNoTracking()
+                .Where(s => s.DoctorId == doctorId && s.StartsAt >= first && s.StartsAt <= last)
+                .Select(s => s.StartsAt)
+                .ToListAsync()).ToHashSet();
+
+            var fresh = wanted.Where(t => !existing.Contains(t)).ToList();
+            var skipped = wanted.Count - fresh.Count;
+            if (fresh.Count == 0)
+            {
+                ModelState.AddModelError("Schedule.Days", wanted.Count == 0
+                    ? "No future times fit this schedule."
+                    : "All of these times already exist, so nothing was added.");
+            }
+            else
+            {
+                db.TimeSlots.AddRange(fresh.Select(t => new TimeSlot { DoctorId = doctorId, StartsAt = t }));
+                try
+                {
+                    await db.SaveChangesAsync();
+                    TempData["Message"] = $"Added {fresh.Count} times." + (skipped > 0 ? $" {skipped} already existed and were skipped." : "");
+                    return RedirectToAction(nameof(Index), new { doctorId });
+                }
+                catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueError })
+                {
+                    // Someone added one of these times while we were working. Nothing was saved.
+                    db.ChangeTracker.Clear();
+                    ModelState.AddModelError("Schedule.Days", "The times changed while saving. Nothing was added. Please try again.");
+                }
+            }
+        }
+
+        return View(nameof(Index), await BuildModel(doctorId, new NewSlot(), schedule));
     }
 
     [HttpPost]
@@ -70,7 +120,7 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
         return RedirectToAction(nameof(Index), new { doctorId = slot.DoctorId });
     }
 
-    private async Task<ManageSlotsViewModel?> BuildModel(int doctorId, NewSlot newSlot)
+    private async Task<ManageSlotsViewModel?> BuildModel(int doctorId, NewSlot newSlot, ScheduleForm schedule)
     {
         var doctor = await db.Doctors.AsNoTracking().FirstOrDefaultAsync(d => d.Id == doctorId);
         if (doctor is null) return null;
@@ -82,6 +132,6 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
             .OrderBy(s => s.StartsAt)
             .ToListAsync();
 
-        return new ManageSlotsViewModel { Doctor = doctor, Slots = slots, NewSlot = newSlot };
+        return new ManageSlotsViewModel { Doctor = doctor, Slots = slots, NewSlot = newSlot, Schedule = schedule };
     }
 }

@@ -13,12 +13,15 @@ This is a demo project. All doctors, patients and phone numbers are made up.
 - Search doctors by name and filter by specialty
 - See visiting hours, fees and free times
 - Register, log in and request an appointment
+- Get emails: request received, confirmed, cancelled, and a reminder the day before
+- Reset a forgotten password by email
 - See their own appointments and cancel upcoming ones
 
 **Admin**
 
+- Dashboard: today's appointments, requests waiting for confirmation, busiest doctors and the next 7 days
 - Add, edit and delete doctors
-- Add and delete each doctor's visit times
+- Add and delete each doctor's visit times, or make many at once from a weekly schedule (for example Sat and Mon, 5 PM to 9 PM, 20 minutes each)
 - See appointments from today onward, then confirm or cancel them
 - Doctors and times that have booking history cannot be deleted
 
@@ -73,12 +76,29 @@ The SQLite database is created on the first run, with sample doctors and visit t
 
 User secrets are read only in the Development environment, and they are not encrypted. A real deployment needs a proper secret store.
 
+## Email
+
+ClinicBook sends email for booking updates, reminders, password reset and (optionally) account confirmation.
+
+- **Without a mail server** (the default), no email is sent. Each one is saved as an `.eml` file in `App_Data/emails`, so you can open it and see what would be sent. This is how to try it on your computer.
+- **With a mail server**, set the `Email` section with user secrets or environment variables, for example:
+
+```bash
+dotnet user-secrets set "Email:Host" "smtp.example.com"
+dotnet user-secrets set "Email:User" "<smtp user>"
+dotnet user-secrets set "Email:Password" "<smtp password>"
+dotnet user-secrets set "Email:FromAddress" "clinic@example.com"
+```
+
+- `Email:RequireConfirmedAccount` = `true` makes new accounts confirm their email before they can log in. Turn it on only when real sending works.
+- Reminders are sent by a background service for confirmed appointments in the next 24 hours. `Reminders:HoursBefore` and `Reminders:CheckEverySeconds` change that.
+- If the mail server is down, booking still works. The error is written to the log.
+
 ## Limitations
 
 This is a learning and portfolio project. Before real use it would need:
 
-- Email confirmation and a way to reset passwords by email (no email sender is set up)
-- Appointment reminders by SMS or email
+- SMS reminders (email reminders exist)
 - A limit on how many times one account can book
 - Time zone handling (times use the server's local time)
 - Database migrations (the database is created with `EnsureCreated`, so after a model change the database file must be deleted and created again)
