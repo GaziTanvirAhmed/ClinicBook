@@ -14,7 +14,7 @@ public class BookingViewModel
     public string PatientName { get; set; } = "";
 
     [Display(Name = "Mobile number"), Required]
-    [RegularExpression(@"^01[3-9][0-9]{8}$", ErrorMessage = "Enter an 11 digit mobile number, like 01712345678.")]
+    [RegularExpression(PatientProfile.MobilePattern, ErrorMessage = PatientProfile.MobileError)]
     public string Phone { get; set; } = "";
 
     // Only for showing on the page. The server fills it; the form cannot.

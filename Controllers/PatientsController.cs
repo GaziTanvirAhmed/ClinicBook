@@ -37,10 +37,19 @@ public class PatientsController(ApplicationDbContext db) : Controller
             .Select(u => new { u.Id, u.Email })
             .ToDictionaryAsync(u => u.Id, u => u.Email ?? "");
 
+        // The name and mobile number the patient gave in their profile count for searching too.
+        var profiles = await db.PatientProfiles.AsNoTracking()
+            .Where(p => stats.Keys.Contains(p.UserId))
+            .Select(p => new { p.UserId, p.FullName, p.Phone })
+            .ToDictionaryAsync(p => p.UserId);
+
         var people = stats
             .Where(s => emails.ContainsKey(s.Key))
             .Select(s => new PatientRow(s.Key, emails[s.Key], s.Value.Total, s.Value.Upcoming, s.Value.Visited,
-                s.Value.Cancelled, s.Value.Last, s.Value.Names));
+                s.Value.Cancelled, s.Value.Last,
+                profiles.TryGetValue(s.Key, out var pr)
+                    ? s.Value.Names.Append(pr.FullName).Append(pr.Phone).Distinct().Order().ToList()
+                    : s.Value.Names));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -74,7 +83,8 @@ public class PatientsController(ApplicationDbContext db) : Controller
             .Where(a => a.UserId == id)
             .OrderByDescending(a => a.TimeSlot!.StartsAt)
             .ToListAsync();
-        if (appointments.Count == 0) return NotFound();
+        var profile = await db.PatientProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == id);
+        if (appointments.Count == 0 && profile is null) return NotFound();
 
         return View(new PatientDetailsViewModel
         {
@@ -82,6 +92,7 @@ public class PatientsController(ApplicationDbContext db) : Controller
             Email = user.Email ?? "",
             Appointments = appointments,
             Names = appointments.Select(a => a.PatientName).Distinct().Order().ToList(),
+            Profile = profile,
             Upcoming = appointments.Count(a => a.Status != AppointmentStatus.Cancelled && a.TimeSlot!.StartsAt > now),
             Visited = appointments.Count(a => a.Status == AppointmentStatus.Confirmed && a.TimeSlot!.StartsAt <= now),
             Cancelled = appointments.Count(a => a.Status == AppointmentStatus.Cancelled),

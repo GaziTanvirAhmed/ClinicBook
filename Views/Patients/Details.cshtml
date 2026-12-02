@@ -5,8 +5,28 @@
 
 <a asp-action="Index" class="d-inline-block mb-3">&larr; Patients</a>
 
-<h1 class="h3 mb-1">@Model.Email</h1>
-<p class="text-secondary">Patient names used: @string.Join(", ", Model.Names)</p>
+<h1 class="h3 mb-1">@(Model.Profile?.FullName ?? Model.Email)</h1>
+<p class="text-secondary">@Model.Email &middot; Names used in bookings: @string.Join(", ", Model.Names)</p>
+
+@if (Model.Profile is { } p)
+{
+    <section class="profile-card">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Mobile</dt><dd class="col-sm-9">@p.Phone</dd>
+            <dt class="col-sm-3">Age</dt><dd class="col-sm-9">@(p.Age(DateOnly.FromDateTime(DateTime.Today)) is { } age ? $"{age} years" : "Not given")@(p.DateOfBirth is { } dob ? $" (born {dob:d MMM yyyy})" : "")</dd>
+            <dt class="col-sm-3">Gender</dt><dd class="col-sm-9">@(p.Gender?.ToString() ?? "Not stated")</dd>
+            <dt class="col-sm-3">Blood group</dt><dd class="col-sm-9">@(p.BloodGroup ?? "Not known")</dd>
+            <dt class="col-sm-3">Address</dt><dd class="col-sm-9">@(string.Join(", ", new[] { p.Address, p.City }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } addr ? addr : "Not given")</dd>
+            <dt class="col-sm-3">Emergency contact</dt><dd class="col-sm-9">@(string.IsNullOrWhiteSpace(p.EmergencyContactName) && string.IsNullOrWhiteSpace(p.EmergencyContactPhone) ? "Not given" : $"{p.EmergencyContactName} {p.EmergencyContactPhone}".Trim())</dd>
+            <dt class="col-sm-3">Allergies</dt><dd class="col-sm-9">@(p.Allergies ?? "None told")</dd>
+            <dt class="col-sm-3">Medical notes</dt><dd class="col-sm-9 mb-0" style="white-space:pre-line">@(p.MedicalNotes ?? "None told")</dd>
+        </dl>
+    </section>
+}
+else
+{
+    <p class="text-secondary">This patient has not filled in a profile yet.</p>
+}
 
 <div class="row g-3 mb-4">
     <div class="col-4">

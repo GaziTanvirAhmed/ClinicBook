@@ -10,6 +10,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<TimeSlot> TimeSlots => Set<TimeSlot>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<ClinicSettings> ClinicSettings => Set<ClinicSettings>();
+    public DbSet<PatientProfile> PatientProfiles => Set<PatientProfile>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -19,6 +20,22 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<TimeSlot>()
             .HasIndex(s => new { s.DoctorId, s.StartsAt })
             .IsUnique();
+
+        builder.Entity<PatientProfile>(profile =>
+        {
+            profile.HasKey(p => p.UserId);
+            profile.HasOne(p => p.User).WithOne().HasForeignKey<PatientProfile>(p => p.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+            profile.Property(p => p.FullName).HasMaxLength(100);
+            profile.Property(p => p.Phone).HasMaxLength(11);
+            profile.Property(p => p.BloodGroup).HasMaxLength(3);
+            profile.Property(p => p.Address).HasMaxLength(200);
+            profile.Property(p => p.City).HasMaxLength(60);
+            profile.Property(p => p.EmergencyContactName).HasMaxLength(100);
+            profile.Property(p => p.EmergencyContactPhone).HasMaxLength(11);
+            profile.Property(p => p.Allergies).HasMaxLength(500);
+            profile.Property(p => p.MedicalNotes).HasMaxLength(1000);
+        });
 
         builder.Entity<Appointment>(appointment =>
         {

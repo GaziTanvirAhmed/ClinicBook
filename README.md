@@ -12,7 +12,9 @@ This is a demo project. All doctors, patients and phone numbers are made up.
 
 - Search doctors by name and filter by specialty
 - See visiting hours, fees and free times
-- Register, log in and request an appointment
+- Register with full name and mobile number, log in and request an appointment
+- A patient profile: date of birth, gender, blood group, address, emergency contact, allergies and medical notes, with a "profile complete" meter. The booking form is filled in from it
+- Change email and password, download a JSON copy of their data, or delete their account
 - Get emails: request received, confirmed, cancelled, and a reminder the day before
 - Reset a forgotten password by email
 - See their own appointments (coming up and history) and cancel upcoming ones
@@ -25,7 +27,7 @@ This is a demo project. All doctors, patients and phone numbers are made up.
 - Add and delete each doctor's visit times, or make many at once from a weekly schedule (for example Sat and Mon, 5 PM to 9 PM, 20 minutes each)
 - See appointments from today onward, then confirm or cancel them
 - Search and filter appointments (name, mobile, doctor, email, status, dates), page through them and download them as a CSV file
-- Patients: every account that booked, with upcoming, visited and cancelled counts and the full appointment history
+- Patients: every account that booked, with upcoming, visited and cancelled counts, the full appointment history and the patient's profile (age, blood group, allergies, emergency contact). Search works on name, email and mobile
 - Doctors and times that have booking history cannot be deleted
 
 | Choose a time | Book it |
@@ -49,7 +51,8 @@ A cancelled time becomes free again. See [`ApplicationDbContext.cs`](Data/Applic
 - Admin pages are protected on the server with `[Authorize(Roles = "Admin")]`
 - Anti-forgery tokens are checked on form posts
 - Form binding is limited, so a user cannot set fields such as the appointment status
-- Patients can see and cancel only their own appointments
+- Patients can see and cancel only their own appointments, and edit only their own profile
+- Medical details are shown only to the patient and to the admin
 - The admin password is not stored in the source code
 
 ## Built with

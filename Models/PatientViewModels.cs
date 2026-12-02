@@ -26,6 +26,7 @@ public class PatientDetailsViewModel
     public required string Email { get; init; }
     public required List<Appointment> Appointments { get; init; }
     public required List<string> Names { get; init; }
+    public PatientProfile? Profile { get; init; }
     public int Upcoming { get; init; }
     public int Visited { get; init; }
     public int Cancelled { get; init; }

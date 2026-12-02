@@ -11,6 +11,8 @@
     <div>Fee: @Model.Slot.Doctor.Fee Tk</div>
 </div>
 
+<p class="text-secondary col-lg-7">Filled in from <a asp-area="Identity" asp-page="/Account/Manage/Index">your profile</a>. Booking for someone else? Change the name and number.</p>
+
 <form asp-action="Book" method="post" class="col-lg-7">
     <input type="hidden" asp-for="SlotId" />
     <div class="mb-3">

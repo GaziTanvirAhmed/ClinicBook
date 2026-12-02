@@ -1,0 +1,48 @@
+@using ClinicBook.Data
+@using ClinicBook.Models
+@using Microsoft.EntityFrameworkCore
+@inject ApplicationDbContext Db
+@inject UserManager<IdentityUser> Users
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var user = await Users.GetUserAsync(User);
+    var profile = user is null ? null : await Db.PatientProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == user.Id);
+    var completeness = profile?.Completeness() ?? 0;
+    var page = (ViewContext.RouteData.Values["page"] as string ?? "").ToLowerInvariant();
+    string Active(params string[] names) => names.Any(n => page.EndsWith("/" + n)) ? "active" : "";
+}
+
+<div class="profile-header mb-4">
+    <div class="profile-avatar" aria-hidden="true">@PatientProfile.Initials(profile?.FullName, user?.Email)</div>
+    <div class="flex-grow-1">
+        <h1 class="h4 mb-0">@(string.IsNullOrWhiteSpace(profile?.FullName) ? "My account" : profile!.FullName)</h1>
+        <div class="text-secondary">@user?.Email</div>
+    </div>
+    <div class="profile-meter" title="How much of your profile is filled in">
+        <div class="d-flex justify-content-between small mb-1">
+            <span>Profile complete</span><strong>@completeness%</strong>
+        </div>
+        <div class="progress" role="progressbar" aria-valuenow="@completeness" aria-valuemin="0" aria-valuemax="100" aria-label="Profile complete">
+            <div class="progress-bar" style="width:@completeness%"></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-lg-3">
+        <nav class="list-group profile-nav" aria-label="Account sections">
+            <a class="list-group-item list-group-item-action @Active("index")" asp-page="./Index">My details</a>
+            <a class="list-group-item list-group-item-action @Active("email")" asp-page="./Email">Email address</a>
+            <a class="list-group-item list-group-item-action @Active("changepassword")" asp-page="./ChangePassword">Password</a>
+            <a class="list-group-item list-group-item-action @Active("personaldata", "deletepersonaldata")" asp-page="./PersonalData">My data and privacy</a>
+        </nav>
+    </div>
+    <div class="col-lg-9">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    @await RenderSectionAsync("Scripts", required: false)
+}

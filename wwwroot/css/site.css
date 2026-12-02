@@ -320,3 +320,69 @@ body {
 .auth-form .form-floating > .form-control::placeholder {
   color: transparent;
 }
+
+
+/* ---- Profile pages ---- */
+.profile-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  background: #ffffff;
+  border: 1px solid #e3e9f0;
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 8px 24px rgba(20, 48, 74, 0.06);
+}
+
+.profile-avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--brand, #0d6efd), var(--brand-dark, #0a58ca));
+}
+
+.profile-meter {
+  min-width: 12rem;
+  flex: 0 1 14rem;
+}
+
+.profile-meter .progress {
+  height: 0.5rem;
+}
+
+.profile-meter .progress-bar {
+  background: var(--brand, #0d6efd);
+}
+
+.profile-card {
+  background: #ffffff;
+  border: 1px solid #e3e9f0;
+  border-radius: 1rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.profile-narrow {
+  max-width: 28rem;
+}
+
+.profile-nav .list-group-item.active {
+  background: var(--brand-soft, #e7f1ff);
+  border-color: #e3e9f0;
+  color: var(--brand-dark, #0a58ca);
+  font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+  .profile-header, .profile-card {
+    padding: 1rem;
+  }
+}

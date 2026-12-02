@@ -32,7 +32,15 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
         if (slot is null) return NotFound();
         if (!IsFree(slot)) return SlotTaken(slot);
 
-        return View(new BookingViewModel { SlotId = slot.Id, Slot = slot });
+        // Start from the patient's profile so they do not type the same things again.
+        var profile = await db.PatientProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == UserId);
+        return View(new BookingViewModel
+        {
+            SlotId = slot.Id,
+            Slot = slot,
+            PatientName = profile?.FullName ?? "",
+            Phone = profile?.Phone ?? "",
+        });
     }
 
     [HttpPost]

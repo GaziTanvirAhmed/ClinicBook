@@ -1,6 +1,5 @@
 @page
-@model RegisterModel
-@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal
+@model ClinicBook.Areas.Identity.Pages.Account.RegisterModel
 @{
     ViewData["Title"] = "Register";
     ViewData["AuthHeading"] = "Create your account";
@@ -21,6 +20,16 @@
 
             <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.FullName" class="form-control" autocomplete="name" aria-required="true" placeholder="Full name" />
+                    <label asp-for="Input.FullName">Full name</label>
+                    <span asp-validation-for="Input.FullName" class="text-danger"></span>
+                </div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Phone" type="tel" class="form-control" autocomplete="tel" aria-required="true" placeholder="01XXXXXXXXX" />
+                    <label asp-for="Input.Phone">Mobile number</label>
+                    <span asp-validation-for="Input.Phone" class="text-danger"></span>
+                </div>
                 <div class="form-floating mb-3">
                     <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
                     <label asp-for="Input.Email">Email</label>
