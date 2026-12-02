@@ -1,0 +1,22 @@
+@inject ClinicBook.Services.ClinicProfile Clinic
+@{
+    var clinic = await Clinic.GetAsync();
+}
+
+@* The coloured side of the login and register pages. The heading and text come from the page. *@
+<div class="auth-panel h-100">
+    <div class="d-flex align-items-center mb-4">
+        @if (clinic.HasLogo)
+        {
+            <img src="~/Brand/Logo?v=@clinic.LogoVersion" alt="" class="auth-logo me-2" />
+        }
+        <span class="fw-semibold fs-5">@clinic.Name</span>
+    </div>
+    <h2 class="auth-heading">@ViewData["AuthHeading"]</h2>
+    <p class="auth-text">@ViewData["AuthText"]</p>
+    <ul class="auth-points list-unstyled d-none d-lg-block mb-0">
+        <li>See free times before you book</li>
+        <li>Get a confirmation and a reminder by email</li>
+        <li>Cancel or book another time whenever you need</li>
+    </ul>
+</div>

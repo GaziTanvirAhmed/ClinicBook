@@ -1,0 +1,65 @@
+@page
+@model RegisterModel
+@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal
+@{
+    ViewData["Title"] = "Register";
+    ViewData["AuthHeading"] = "Create your account";
+    ViewData["AuthText"] = "It takes a minute. With an account you can book a doctor and keep all your appointments in one place.";
+}
+
+<div class="auth-shell row g-0 my-4">
+    <div class="col-lg-5">
+        <partial name="_AuthPanel" />
+    </div>
+    <div class="col-lg-7">
+        <div class="auth-form">
+            <h1 class="h3 mb-1">Register</h1>
+            <p class="text-secondary mb-4">
+                Already have an account?
+                <a id="login-link" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a>
+            </p>
+
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+                <div class="form-floating mb-3">
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <label asp-for="Input.Email">Email</label>
+                    <span asp-validation-for="Input.Email" class="text-danger"></span>
+                </div>
+                <div class="mb-1">
+                    <div class="input-group">
+                        <div class="form-floating flex-grow-1">
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" aria-describedby="password-help" />
+                            <label asp-for="Input.Password">Password</label>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary" data-toggle-password="#Input_Password" aria-pressed="false">Show</button>
+                    </div>
+                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                </div>
+                <div id="password-help" class="form-text mb-3">At least 6 characters, with a capital letter, a small letter, a number and a symbol such as ! or @@.</div>
+                <div class="form-floating mb-4">
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                    <label asp-for="Input.ConfirmPassword">Confirm password</label>
+                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                </div>
+                <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Create account</button>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="auth-divider"><span>or</span></div>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit" class="btn btn-outline-secondary w-100 mb-2" name="provider" value="@provider.Name"
+                                title="Register using your @provider.DisplayName account">@provider.DisplayName</button>
+                    }
+                </form>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
