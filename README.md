@@ -75,9 +75,24 @@ dotnet run --launch-profile http
 
 Open http://localhost:5248.
 
-The SQLite database is created on the first run, with sample doctors and visit times for the next two weeks. To try the patient side, register with a different email address.
+The SQLite database (`clinicbook.db`) is created on the first run by the database migrations, with sample doctors and visit times for the next two weeks. To try the patient side, register with a different email address.
 
 User secrets are read only in the Development environment, and they are not encrypted. A real deployment needs a proper secret store.
+
+## Changing the database
+
+The database is created and updated by EF Core migrations, which run when the app starts. An update adds only what is missing, so **existing data is kept**.
+
+After you change a model (for example, add a property to `Doctor`):
+
+```bash
+dotnet tool restore
+dotnet ef migrations add AddDoctorPhone
+```
+
+Then start the app. The new migration is applied to the database. Commit the new files in `Migrations/` together with the model change.
+
+A database file made by a very early version, before migrations existed, is refused with a clear message. Delete it once and the app creates a new one.
 
 ## Email
 
@@ -105,5 +120,4 @@ This is a learning and portfolio project. Before real use it would need:
 - A limit on how many times one account can book
 - Bangla language (the site is in English only)
 - Time zone handling (times use the server's local time)
-- Database migrations (the database is created with `EnsureCreated`, so after a model change the database file must be deleted and created again)
 - Automated tests

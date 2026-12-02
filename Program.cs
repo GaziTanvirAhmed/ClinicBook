@@ -54,12 +54,12 @@ app.MapControllerRoute(
 app.MapRazorPages()
    .WithStaticAssets();
 
-// Create the database on first run and add sample doctors.
-// While the models are still changing: after changing one, delete clinicbook.db.
+// Create or update the database, then add sample doctors on the first run.
+// After changing a model: dotnet ef migrations add <Name>  (see the README).
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    db.Database.EnsureCreated();
+    DatabaseSetup.Migrate(db);
     SeedData.Ensure(db);
     await AdminSetup.EnsureAsync(scope.ServiceProvider, app.Configuration, app.Logger);
 }
