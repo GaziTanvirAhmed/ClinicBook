@@ -1,0 +1,72 @@
+@model ClinicSettingsForm
+@{
+    ViewData["Title"] = "Settings";
+}
+
+<h1 class="h3 mb-1">Clinic settings</h1>
+<p class="text-secondary">These details appear on every page, in the footer and in the emails patients receive.</p>
+
+<partial name="_Messages" />
+
+<form asp-action="Index" method="post" enctype="multipart/form-data" class="panel">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" maxlength="60" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Tagline" class="form-label"></label>
+            <input asp-for="Tagline" class="form-control" maxlength="120" />
+            <span asp-validation-for="Tagline" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" maxlength="30" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="ContactEmail" class="form-label"></label>
+            <input asp-for="ContactEmail" type="email" class="form-control" maxlength="100" />
+            <span asp-validation-for="ContactEmail" class="text-danger"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" maxlength="200" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="OpeningHours" class="form-label"></label>
+            <input asp-for="OpeningHours" class="form-control" maxlength="100" placeholder="Sat to Thu, 9 AM - 9 PM" />
+            <span asp-validation-for="OpeningHours" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="BrandColor" class="form-label"></label>
+            <input asp-for="BrandColor" type="color" class="form-control form-control-color" />
+            <span asp-validation-for="BrandColor" class="text-danger"></span>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Logo" class="form-label">Logo (PNG, JPG or WebP, up to 512 KB)</label>
+            <input asp-for="Logo" type="file" class="form-control" accept="image/png,image/jpeg,image/webp" />
+            <span asp-validation-for="Logo" class="text-danger"></span>
+            @if (Model.HasLogo)
+            {
+                <div class="d-flex align-items-center gap-3 mt-2">
+                    <img src="~/Brand/Logo?v=@Model.LogoVersion" alt="Current logo" class="logo-preview" />
+                    <div class="form-check">
+                        <input asp-for="RemoveLogo" class="form-check-input" />
+                        <label asp-for="RemoveLogo" class="form-check-label">Remove the logo</label>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-4">Save settings</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

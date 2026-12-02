@@ -9,6 +9,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Doctor> Doctors => Set<Doctor>();
     public DbSet<TimeSlot> TimeSlots => Set<TimeSlot>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<ClinicSettings> ClinicSettings => Set<ClinicSettings>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

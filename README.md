@@ -15,14 +15,17 @@ This is a demo project. All doctors, patients and phone numbers are made up.
 - Register, log in and request an appointment
 - Get emails: request received, confirmed, cancelled, and a reminder the day before
 - Reset a forgotten password by email
-- See their own appointments and cancel upcoming ones
+- See their own appointments (coming up and history) and cancel upcoming ones
 
 **Admin**
 
+- Settings: clinic name, tagline, phone, address, opening hours, logo and brand colour. They change the whole site and the emails, so the same app can serve any clinic
 - Dashboard: today's appointments, requests waiting for confirmation, busiest doctors and the next 7 days
 - Add, edit and delete doctors
 - Add and delete each doctor's visit times, or make many at once from a weekly schedule (for example Sat and Mon, 5 PM to 9 PM, 20 minutes each)
 - See appointments from today onward, then confirm or cancel them
+- Search and filter appointments (name, mobile, doctor, email, status, dates), page through them and download them as a CSV file
+- Patients: every account that booked, with upcoming, visited and cancelled counts and the full appointment history
 - Doctors and times that have booking history cannot be deleted
 
 | Choose a time | Book it |
@@ -100,6 +103,7 @@ This is a learning and portfolio project. Before real use it would need:
 
 - SMS reminders (email reminders exist)
 - A limit on how many times one account can book
+- Bangla language (the site is in English only)
 - Time zone handling (times use the server's local time)
 - Database migrations (the database is created with `EnsureCreated`, so after a model change the database file must be deleted and created again)
 - Automated tests

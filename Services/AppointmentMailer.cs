@@ -2,7 +2,6 @@ using System.Text.Encodings.Web;
 using ClinicBook.Data;
 using ClinicBook.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 
 namespace ClinicBook.Services;
 
@@ -20,7 +19,7 @@ public enum AppointmentEmail
 public class AppointmentMailer(
     ApplicationDbContext db,
     SmtpEmailSender sender,
-    IOptions<EmailOptions> options,
+    ClinicProfile clinicProfile,
     ILogger<AppointmentMailer> logger)
 {
     public async Task<bool> SendAsync(int appointmentId, AppointmentEmail kind)
@@ -39,7 +38,8 @@ public class AppointmentMailer(
             }
 
             var (subject, heading, intro) = Words(kind);
-            await sender.SendAsync(to, subject, Layout(heading, intro, appointment));
+            var clinic = await clinicProfile.GetAsync();
+            await sender.SendAsync(to, subject, Layout(clinic, heading, intro, appointment));
             return true;
         }
         catch (Exception ex)
@@ -64,15 +64,17 @@ public class AppointmentMailer(
     };
 
     // Every value that a person typed is encoded, so it cannot add HTML to the email.
-    private string Layout(string heading, string intro, Appointment a)
+    private static string Layout(ClinicInfo clinic, string heading, string intro, Appointment a)
     {
         string encode(string text) => HtmlEncoder.Default.Encode(text);
-        var clinic = encode(options.Value.FromName);
+        var name = encode(clinic.Name);
+        var color = BrandTheme.Normalize(clinic.BrandColor);
         var doctor = a.TimeSlot!.Doctor!;
+        var contact = string.Join(" | ", new[] { clinic.Phone, clinic.Address, clinic.OpeningHours }.Where(x => x != "").Select(encode));
 
         return $"""
             <div style="font-family:Segoe UI,Arial,sans-serif;max-width:520px;margin:auto;color:#14304a">
-              <h2 style="color:#0d6efd;margin-bottom:4px">{clinic}</h2>
+              <h2 style="color:{color};margin-bottom:4px">{name}</h2>
               <h3 style="margin-top:0">{encode(heading)}</h3>
               <p>{encode(intro)}</p>
               <table style="border-collapse:collapse;width:100%;background:#f3f7fb;border-radius:8px">
@@ -81,7 +83,8 @@ public class AppointmentMailer(
                 <tr><td style="padding:8px 12px;color:#5b6f82">Patient</td><td style="padding:8px 12px">{encode(a.PatientName)}</td></tr>
                 <tr><td style="padding:8px 12px;color:#5b6f82">Fee</td><td style="padding:8px 12px">Tk {doctor.Fee}</td></tr>
               </table>
-              <p style="color:#5b6f82;font-size:13px">This is an automatic message from {clinic}.</p>
+              <p style="color:#5b6f82;font-size:13px">{contact}</p>
+              <p style="color:#5b6f82;font-size:13px">This is an automatic message from {name}.</p>
             </div>
             """;
     }

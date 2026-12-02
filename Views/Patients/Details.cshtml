@@ -1,0 +1,47 @@
+@model PatientDetailsViewModel
+@{
+    ViewData["Title"] = "Patient history";
+}
+
+<a asp-action="Index" class="d-inline-block mb-3">&larr; Patients</a>
+
+<h1 class="h3 mb-1">@Model.Email</h1>
+<p class="text-secondary">Patient names used: @string.Join(", ", Model.Names)</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-4">
+        <div class="stat-card h-100"><div class="stat-number">@Model.Upcoming</div><div class="text-secondary">Upcoming</div></div>
+    </div>
+    <div class="col-4">
+        <div class="stat-card h-100"><div class="stat-number">@Model.Visited</div><div class="text-secondary">Visited</div></div>
+    </div>
+    <div class="col-4">
+        <div class="stat-card h-100"><div class="stat-number">@Model.Cancelled</div><div class="text-secondary">Cancelled</div></div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Time</th>
+                <th>Doctor</th>
+                <th>Patient</th>
+                <th>Mobile</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model.Appointments)
+            {
+                <tr>
+                    <td>@appointment.TimeSlot!.StartsAt.ForDisplay()</td>
+                    <td>@appointment.TimeSlot.Doctor!.Name <span class="text-secondary">(@appointment.TimeSlot.Doctor.Specialty)</span></td>
+                    <td>@appointment.PatientName</td>
+                    <td>@appointment.Phone</td>
+                    <td><partial name="_StatusBadge" model="appointment.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

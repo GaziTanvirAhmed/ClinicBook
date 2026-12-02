@@ -7,8 +7,18 @@ public static class SeedData
 {
     public static void Ensure(ApplicationDbContext db)
     {
+        EnsureSettings(db);
         EnsureDoctors(db);
         EnsureTimeSlots(db);
+    }
+
+    // The clinic's own details start with neutral values. The admin changes them on the Settings page.
+    private static void EnsureSettings(ApplicationDbContext db)
+    {
+        if (db.ClinicSettings.Any()) return;
+
+        db.ClinicSettings.Add(new ClinicSettings());
+        db.SaveChanges();
     }
 
     private static void EnsureDoctors(ApplicationDbContext db)

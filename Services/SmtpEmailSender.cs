@@ -7,7 +7,7 @@ namespace ClinicBook.Services;
 
 // Sends email for the whole app. ASP.NET Core Identity uses it too, for
 // "confirm your email" and "reset your password" messages.
-public class SmtpEmailSender(IOptions<EmailOptions> options, IHostEnvironment environment, ILogger<SmtpEmailSender> logger) : IEmailSender
+public class SmtpEmailSender(IOptions<EmailOptions> options, IHostEnvironment environment, ClinicProfile clinicProfile, ILogger<SmtpEmailSender> logger) : IEmailSender
 {
     private readonly EmailOptions settings = options.Value;
 
@@ -48,9 +48,11 @@ public class SmtpEmailSender(IOptions<EmailOptions> options, IHostEnvironment en
             }
         }
 
+        // The sender's name is the clinic's name from the Settings page.
+        var clinic = await clinicProfile.GetAsync();
         using var message = new MailMessage
         {
-            From = new MailAddress(settings.FromAddress, settings.FromName),
+            From = new MailAddress(settings.FromAddress, clinic.Name),
             Subject = subject,
             Body = htmlMessage,
             IsBodyHtml = true,

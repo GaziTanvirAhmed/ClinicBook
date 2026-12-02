@@ -37,8 +37,8 @@ body {
 
 .hero-badge {
   background: #ffffff;
-  color: #0d6efd;
-  border: 1px solid #cfe3ff;
+  color: var(--brand, #0d6efd);
+  border: 1px solid var(--brand-soft, #cfe3ff);
   font-weight: 600;
   padding: 0.5rem 0.9rem;
 }
@@ -89,7 +89,7 @@ body {
 .stat-number {
   font-size: 2.2rem;
   font-weight: 800;
-  color: #0d6efd;
+  color: var(--brand, #0d6efd);
   line-height: 1.1;
 }
 
@@ -102,8 +102,8 @@ body {
   width: 3.2rem;
   height: 3.2rem;
   border-radius: 0.9rem;
-  background: #e7f1ff;
-  color: #0d6efd;
+  background: var(--brand-soft, #e7f1ff);
+  color: var(--brand, #0d6efd);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -114,7 +114,7 @@ body {
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 50%;
-  background: linear-gradient(135deg, #0d6efd, #12a37f);
+  background: linear-gradient(135deg, var(--brand, #0d6efd), #12a37f);
   color: #ffffff;
   font-weight: 700;
   display: flex;
@@ -128,19 +128,19 @@ body {
   padding: 0.45rem 1rem;
   border-radius: 999px;
   background: #ffffff;
-  border: 1px solid #cfe3ff;
-  color: #0d6efd;
+  border: 1px solid var(--brand-soft, #cfe3ff);
+  color: var(--brand, #0d6efd);
   text-decoration: none;
   font-weight: 500;
 }
 
 .chip:hover {
-  background: #0d6efd;
+  background: var(--brand, #0d6efd);
   color: #ffffff;
 }
 
 .cta {
-  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);
+  background: linear-gradient(135deg, var(--brand, #0d6efd) 0%, var(--brand-dark, #0a58ca) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -193,7 +193,7 @@ body {
 
 .bar-fill {
   height: 100%;
-  background: #0d6efd;
+  background: var(--brand, #0d6efd);
   border-radius: 999px;
 }
 
@@ -206,4 +206,26 @@ body {
   text-align: right;
   font-weight: 600;
   color: #14304a;
+}
+
+
+.brand-logo {
+  height: 32px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+.logo-preview {
+  height: 56px;
+  max-width: 160px;
+  object-fit: contain;
+  border: 1px solid #e3e9f0;
+  border-radius: 0.5rem;
+  padding: 0.25rem;
+  background: #ffffff;
+}
+
+.navbar-nav .nav-link {
+  white-space: nowrap;
 }

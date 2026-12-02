@@ -1,6 +1,11 @@
 @model List<Appointment>
 @{
     ViewData["Title"] = "My appointments";
+    var now = DateTime.Now;
+    // Coming up: the nearest first. History: the newest first.
+    var upcoming = Model.Where(a => a.Status != AppointmentStatus.Cancelled && a.TimeSlot!.StartsAt > now)
+        .OrderBy(a => a.TimeSlot!.StartsAt).ToList();
+    var history = Model.Except(upcoming).OrderByDescending(a => a.TimeSlot!.StartsAt).ToList();
 }
 
 <h1 class="h3 mb-3">My appointments</h1>
@@ -13,37 +18,19 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    <th>Doctor</th>
-                    <th>Patient</th>
-                    <th>Status</th>
-                    <th class="text-end">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var appointment in Model)
-                {
-                    <tr>
-                        <td>@appointment.TimeSlot!.StartsAt.ForDisplay()</td>
-                        <td>@appointment.TimeSlot.Doctor!.Name</td>
-                        <td>@appointment.PatientName</td>
-                        <td><partial name="_StatusBadge" model="appointment.Status" /></td>
-                        <td class="text-end">
-                            @if (appointment.Status != AppointmentStatus.Cancelled && appointment.TimeSlot.StartsAt > DateTime.Now)
-                            {
-                                <form asp-action="Cancel" asp-route-id="@appointment.Id" method="post"
-                                      onsubmit="return confirm('Cancel this appointment?')">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
-                                </form>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    </div>
+    <h2 class="h5 mt-4">Coming up</h2>
+    @if (upcoming.Count == 0)
+    {
+        <div class="alert alert-light border">Nothing coming up. <a asp-controller="Doctors" asp-action="Index">Book a doctor</a>.</div>
+    }
+    else
+    {
+        <partial name="_MyAppointmentsTable" model="upcoming" />
+    }
+
+    @if (history.Count > 0)
+    {
+        <h2 class="h5 mt-4">History</h2>
+        <partial name="_MyAppointmentsTable" model="history" />
+    }
 }

@@ -1,12 +1,14 @@
 @model HomeViewModel
+@inject ClinicBook.Services.ClinicProfile Clinic
 @{
     ViewData["Title"] = "Home";
+    var clinic = await Clinic.GetAsync();
 }
 
 <section class="hero rounded-4 px-4 px-md-5 py-5 mb-5">
     <div class="row align-items-center g-4">
         <div class="col-lg-6">
-            <span class="badge hero-badge rounded-pill mb-3">Online appointment booking</span>
+            <span class="badge hero-badge rounded-pill mb-3">@(clinic.Tagline != "" ? clinic.Tagline : clinic.Name)</span>
             <h1 class="hero-title">Book your doctor visit in a few clicks</h1>
             <p class="lead text-secondary mb-4">Find the right doctor, check visiting hours and fees, and pick a free time. No phone calls and no waiting in line to book.</p>
             <div class="d-flex flex-wrap gap-2">
@@ -27,7 +29,7 @@
             </ul>
         </div>
         <div class="col-lg-6 text-center">
-            <img src="~/images/hero.svg" alt="Calendar with a confirmed appointment and a doctor card" class="hero-img img-fluid" />
+            <partial name="_HeroIllustration" />
         </div>
     </div>
 </section>
@@ -128,10 +130,38 @@
     </section>
 }
 
+@if (clinic.HasContactDetails)
+{
+    <section class="mb-5">
+        <h2 class="section-title text-center mb-4">Visit @clinic.Name</h2>
+        <div class="row g-3 justify-content-center">
+            @if (clinic.Phone != "")
+            {
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Phone</div><div class="fw-semibold">@clinic.Phone</div></div></div>
+            }
+            @if (clinic.Address != "")
+            {
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Address</div><div class="fw-semibold">@clinic.Address</div></div></div>
+            }
+            @if (clinic.OpeningHours != "")
+            {
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Opening hours</div><div class="fw-semibold">@clinic.OpeningHours</div></div></div>
+            }
+            @if (clinic.ContactEmail != "")
+            {
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Email</div><div class="fw-semibold">@clinic.ContactEmail</div></div></div>
+            }
+        </div>
+    </section>
+}
+
 <section class="cta rounded-4 text-center text-white px-4 py-5 mb-4">
     <h2 class="mb-2">Ready to book?</h2>
     <p class="mb-4 opacity-75">It takes about a minute.</p>
     <a asp-controller="Doctors" asp-action="Index" class="btn btn-light btn-lg px-4">See our doctors</a>
 </section>
 
-<p class="small text-muted text-center">Demo project. All doctors and information are made up.</p>
+@if (clinic.IsDefault)
+{
+    <p class="small text-muted text-center">Demo project. All doctors and information are made up.</p>
+}

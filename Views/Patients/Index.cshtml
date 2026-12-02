@@ -1,0 +1,73 @@
+@model PatientListViewModel
+@{
+    ViewData["Title"] = "Patients";
+}
+
+<h1 class="h3 mb-1">Patients</h1>
+<p class="text-secondary">Accounts that have made at least one appointment.</p>
+
+<form method="get" class="panel mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label for="search" class="form-label">Search</label>
+            <input id="search" name="search" value="@Model.Search" class="form-control" maxlength="100" placeholder="Patient name or account email" />
+        </div>
+        <div class="col-auto d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">No patients found.</div>
+}
+else
+{
+    <div class="text-secondary small mb-2">@Model.Total patients</div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Account</th>
+                    <th>Patient names</th>
+                    <th class="text-center">Upcoming</th>
+                    <th class="text-center">Visited</th>
+                    <th class="text-center">Cancelled</th>
+                    <th>Last appointment</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var patient in Model.Items)
+                {
+                    <tr>
+                        <td>@patient.Email</td>
+                        <td title="@string.Join(", ", patient.Names)">@string.Join(", ", patient.Names.Take(3))@(patient.Names.Count > 3 ? $" +{patient.Names.Count - 3} more" : "")</td>
+                        <td class="text-center">@patient.Upcoming</td>
+                        <td class="text-center">@patient.Visited</td>
+                        <td class="text-center">@patient.Cancelled</td>
+                        <td>@(patient.LastActivity?.ForDisplay())</td>
+                        <td class="text-end"><a asp-action="Details" asp-route-id="@patient.UserId" class="btn btn-sm btn-outline-primary">History</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.Pages > 1)
+    {
+        <nav aria-label="Pages">
+            <ul class="pagination">
+                <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page - 1)">Previous</a>
+                </li>
+                <li class="page-item disabled"><span class="page-link">Page @Model.Page of @Model.Pages</span></li>
+                <li class="page-item @(Model.Page == Model.Pages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-search="@Model.Search" asp-route-page="@(Model.Page + 1)">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
