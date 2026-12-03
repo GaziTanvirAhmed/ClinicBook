@@ -1,0 +1,46 @@
+@model RescheduleViewModel
+@{
+    var a = Model.Appointment;
+    var doctor = a.TimeSlot!.Doctor!;
+}
+
+<h1 class="h3 mb-1">@T["Move appointment"]</h1>
+<p class="text-secondary">@T["Choose a new time with the same doctor."]</p>
+
+<partial name="_Messages" />
+
+<div class="panel mb-3">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">@T["Doctor"]</dt><dd class="col-sm-9">@T[doctor.Name] (@T[doctor.Specialty])</dd>
+        <dt class="col-sm-3">@T["Patient"]</dt><dd class="col-sm-9">@a.PatientName</dd>
+        <dt class="col-sm-3 mb-0">@T["Now booked for"]</dt><dd class="col-sm-9 mb-0">@a.TimeSlot.StartsAt.ForDisplay()</dd>
+    </dl>
+</div>
+
+<form asp-action="Reschedule" asp-route-id="@a.Id" method="post" class="panel">
+    <h2 class="h5">@T["Free times"]</h2>
+    @if (Model.Slots.Count == 0)
+    {
+        <div class="alert alert-info">@T["No free times right now. Please check again later."]</div>
+    }
+    else
+    {
+        <div class="mb-3">
+            @foreach (var day in Model.Slots.GroupBy(s => s.StartsAt.Date))
+            {
+                <div class="fw-semibold small text-secondary mt-2 mb-1">@Lang.DayHeading(day.Key)</div>
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var slot in day)
+                    {
+                        <div>
+                            <input type="radio" class="btn-check" name="slotId" id="slot-@slot.Id" value="@slot.Id" required autocomplete="off" />
+                            <label class="btn btn-outline-primary btn-sm" for="slot-@slot.Id">@Lang.Time(slot.StartsAt)</label>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    }
+    <button type="submit" class="btn btn-primary" disabled="@(Model.Slots.Count == 0)">@T["Move appointment"]</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">@T["Cancel"]</a>
+</form>

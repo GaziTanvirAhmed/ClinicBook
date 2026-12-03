@@ -13,6 +13,8 @@ public enum AppointmentEmail
     Confirmed,
     CancelledByPatient,
     CancelledByClinic,
+    RescheduledByPatient,
+    RescheduledByClinic,
     Reminder,
 }
 
@@ -67,6 +69,10 @@ public class AppointmentMailer(
             t["As you asked, this appointment was cancelled. You can book another time on our website."]),
         AppointmentEmail.CancelledByClinic => (t["Your appointment was cancelled by the clinic"], t["Appointment cancelled"],
             t["Sorry, the clinic had to cancel this appointment. Please book another time on our website."]),
+        AppointmentEmail.RescheduledByPatient => (t["Your appointment time was changed"], t["Appointment moved"],
+            t["As you asked, your appointment was moved to the time below. The clinic will confirm the new time."]),
+        AppointmentEmail.RescheduledByClinic => (t["The clinic moved your appointment"], t["Appointment moved"],
+            t["The clinic moved your appointment to the time below. Please contact us if this time does not suit you."]),
         _ => (t["Reminder: your appointment is coming up"], t["Appointment reminder"],
             t["This is a reminder about your upcoming appointment."]),
     };

@@ -40,6 +40,7 @@ builder.Services.AddControllersWithViews().AddBangla();
 builder.Services.AddTransient<SmtpEmailSender>();
 builder.Services.AddTransient<IEmailSender>(sp => sp.GetRequiredService<SmtpEmailSender>());
 builder.Services.AddScoped<AppointmentMailer>();
+builder.Services.AddScoped<AppointmentRescheduler>();
 builder.Services.AddScoped<ClinicProfile>();
 builder.Services.AddHostedService<ReminderService>();
 

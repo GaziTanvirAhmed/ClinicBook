@@ -13,7 +13,7 @@ namespace ClinicBook.Controllers;
 
 [Authorize(Roles = AdminSetup.Role)]
 [AutoValidateAntiforgeryToken]
-public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t) : Controller
+public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t, AppointmentRescheduler rescheduler) : Controller
 {
     private const int PageSize = 25;
     private const int MaxExportRows = 5000;
@@ -121,6 +121,39 @@ public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMa
 
         if (userId is not null) await mailer.SendAsync(appointment.Id, AppointmentEmail.Confirmed);
         TempData["Message"] = t["Appointment booked for {0}.", appointment.PatientName].Value;
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Move any appointment to another free time of the same doctor. The status is kept.
+    public async Task<IActionResult> Reschedule(int id)
+    {
+        var model = await rescheduler.BuildAsync(id, null);
+        if (model is null) return NotFound();
+        if (!model.CanChange)
+        {
+            TempData["Error"] = t["This appointment can no longer be changed."].Value;
+            return RedirectToAction(nameof(Index));
+        }
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Reschedule(int id, int slotId)
+    {
+        switch (await rescheduler.MoveAsync(id, slotId, null))
+        {
+            case RescheduleResult.NotFound:
+                return NotFound();
+            case RescheduleResult.CannotChange:
+                TempData["Error"] = t["This appointment can no longer be changed."].Value;
+                break;
+            case RescheduleResult.TimeUnavailable:
+                TempData["Error"] = t["Sorry, that time is no longer available. Please choose another one."].Value;
+                return RedirectToAction(nameof(Reschedule), new { id });
+            default:
+                TempData["Message"] = t["Appointment moved."].Value;
+                break;
+        }
         return RedirectToAction(nameof(Index));
     }
 

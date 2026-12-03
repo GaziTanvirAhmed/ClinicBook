@@ -109,6 +109,10 @@ else
                                     <button type="submit" class="btn btn-sm btn-success">@T["Confirm"]</button>
                                 </form>
                             }
+                            @if (appointment.Status != AppointmentStatus.Cancelled && appointment.TimeSlot.StartsAt > DateTime.Now)
+                            {
+                                <a asp-action="Reschedule" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary">@T["Move"]</a>
+                            }
                             @if (appointment.Status != AppointmentStatus.Cancelled)
                             {
                                 <form asp-action="Cancel" asp-route-id="@appointment.Id" method="post" class="d-inline"

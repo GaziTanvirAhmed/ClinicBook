@@ -22,8 +22,9 @@
                     <td class="text-end">
                         @if (appointment.Status != AppointmentStatus.Cancelled && appointment.TimeSlot.StartsAt > DateTime.Now)
                         {
+                            <a asp-controller="Appointments" asp-action="Reschedule" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary">@T["Move"]</a>
                             <form asp-controller="Appointments" asp-action="Cancel" asp-route-id="@appointment.Id" method="post"
-                                  data-confirm="@T["Cancel this appointment?"]">
+                                  class="d-inline" data-confirm="@T["Cancel this appointment?"]">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">@T["Cancel"]</button>
                             </form>
                         }

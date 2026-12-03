@@ -14,7 +14,7 @@ namespace ClinicBook.Controllers;
 // The patient's side: book a slot, see my bookings, cancel my booking.
 [Authorize]
 [AutoValidateAntiforgeryToken]
-public class AppointmentsController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t) : Controller
+public class AppointmentsController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t, AppointmentRescheduler rescheduler) : Controller
 {
     private const int SqliteUniqueError = 2067;
 
@@ -110,6 +110,39 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
             return NotFound();
         }
 
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Move my appointment to another free time of the same doctor.
+    public async Task<IActionResult> Reschedule(int id)
+    {
+        var model = await rescheduler.BuildAsync(id, UserId);
+        if (model is null) return NotFound();
+        if (!model.CanChange)
+        {
+            TempData["Error"] = t["This appointment can no longer be changed."].Value;
+            return RedirectToAction(nameof(Index));
+        }
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Reschedule(int id, int slotId)
+    {
+        switch (await rescheduler.MoveAsync(id, slotId, UserId))
+        {
+            case RescheduleResult.NotFound:
+                return NotFound();
+            case RescheduleResult.CannotChange:
+                TempData["Error"] = t["This appointment can no longer be changed."].Value;
+                break;
+            case RescheduleResult.TimeUnavailable:
+                TempData["Error"] = t["Sorry, that time is no longer available. Please choose another one."].Value;
+                return RedirectToAction(nameof(Reschedule), new { id });
+            default:
+                TempData["Message"] = t["Your appointment was moved. The clinic will confirm the new time."].Value;
+                break;
+        }
         return RedirectToAction(nameof(Index));
     }
 

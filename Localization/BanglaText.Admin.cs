@@ -86,6 +86,20 @@ public static partial class BanglaText
         w["Walk-in"] = "সরাসরি";
         w["Book"] = "বুক করুন";
 
+        // ---- moving an appointment ----
+        w["Move"] = "সময় বদলান";
+        w["Move appointment"] = "অ্যাপয়েন্টমেন্ট সরান";
+        w["Choose a new time with the same doctor."] = "একই ডাক্তারের একটি নতুন সময় বেছে নিন।";
+        w["Now booked for"] = "এখন বুক আছে";
+        w["Appointment moved."] = "অ্যাপয়েন্টমেন্ট সরানো হয়েছে।";
+        w["Your appointment was moved. The clinic will confirm the new time."] = "আপনার অ্যাপয়েন্টমেন্ট সরানো হয়েছে। ক্লিনিক নতুন সময় নিশ্চিত করবে।";
+        w["This appointment can no longer be changed."] = "এই অ্যাপয়েন্টমেন্ট আর বদলানো যাবে না।";
+        w["Your appointment time was changed"] = "আপনার অ্যাপয়েন্টমেন্টের সময় বদলানো হয়েছে";
+        w["Appointment moved"] = "অ্যাপয়েন্টমেন্ট সরানো হয়েছে";
+        w["As you asked, your appointment was moved to the time below. The clinic will confirm the new time."] = "আপনার অনুরোধ অনুযায়ী অ্যাপয়েন্টমেন্ট নিচের সময়ে সরানো হয়েছে। ক্লিনিক নতুন সময় নিশ্চিত করবে।";
+        w["The clinic moved your appointment"] = "ক্লিনিক আপনার অ্যাপয়েন্টমেন্ট সরিয়েছে";
+        w["The clinic moved your appointment to the time below. Please contact us if this time does not suit you."] = "ক্লিনিক আপনার অ্যাপয়েন্টমেন্ট নিচের সময়ে সরিয়েছে। এই সময় না মিললে আমাদের জানান।";
+
         // ---- days off ----
         w["Days off"] = "ছুটির দিন";
         w["Day off"] = "ছুটি";
