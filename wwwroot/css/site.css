@@ -536,7 +536,7 @@ html[lang="bn"] .section-title {
 .rx-sign { border-top: 1px solid #212529; padding-top: .25rem; min-width: 12rem; text-align: center; }
 
 @media print {
-  header, footer.footer, .admin-side, .admin-topbar, .no-print { display: none !important; }
+  body > header, body > footer, .admin-side, .admin-topbar, .no-print { display: none !important; }
   .rx-foot { display: flex !important; }
   body, .admin-body { background: #fff !important; }
   .admin-shell { display: block !important; }
