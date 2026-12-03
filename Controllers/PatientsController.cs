@@ -19,7 +19,8 @@ public class PatientsController(ApplicationDbContext db) : Controller
 
         // A clinic has a few thousand appointments at most, so counting in memory is fine and simple.
         var rows = await db.Appointments.AsNoTracking()
-            .Select(a => new { a.UserId, a.Status, a.TimeSlot!.StartsAt, a.PatientName })
+            .Where(a => a.UserId != null)
+            .Select(a => new { UserId = a.UserId!, a.Status, a.TimeSlot!.StartsAt, a.PatientName })
             .ToListAsync();
 
         var stats = rows.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => new

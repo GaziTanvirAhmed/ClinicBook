@@ -18,8 +18,9 @@ public class Appointment
     public int TimeSlotId { get; set; }
     public TimeSlot? TimeSlot { get; set; }
 
-    // The logged-in account that made the booking.
-    public string UserId { get; set; } = "";
+    // The logged-in account that made the booking. Empty when the clinic booked it for a
+    // walk-in or phone patient who has no account.
+    public string? UserId { get; set; }
     public IdentityUser? User { get; set; }
 
     // The patient can be someone else, for example a family member.

@@ -97,9 +97,13 @@ else
                         <td>@slot.StartsAt.ForDisplay()</td>
                         <td>@T[slot.IsBooked ? "Booked" : slot.StartsAt <= DateTime.Now ? "Passed" : "Free"]</td>
                         <td class="text-end">
+                            @if (!slot.IsBooked && slot.StartsAt > DateTime.Now)
+                            {
+                                <a asp-controller="ManageAppointments" asp-action="New" asp-route-slotId="@slot.Id" class="btn btn-sm btn-outline-primary">@T["Book"]</a>
+                            }
                             @if (slot.Appointments.Count == 0)
                             {
-                                <form asp-action="Delete" asp-route-id="@slot.Id" method="post"
+                                <form asp-action="Delete" asp-route-id="@slot.Id" method="post" class="d-inline"
                                       data-confirm="@T["Delete this time?"]">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">@T["Delete"]</button>
                                 </form>

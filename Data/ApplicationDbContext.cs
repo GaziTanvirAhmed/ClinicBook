@@ -43,6 +43,10 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             appointment.Property(a => a.Phone).HasMaxLength(11);
             appointment.Property(a => a.Language).HasMaxLength(2).HasDefaultValue("en");
 
+            // Removing an account removes its appointments too.
+            appointment.HasOne(a => a.User).WithMany().HasForeignKey(a => a.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             // A slot with booking history cannot be deleted by accident.
             appointment.HasOne(a => a.TimeSlot)
                 .WithMany(s => s.Appointments)

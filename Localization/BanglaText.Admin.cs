@@ -72,6 +72,20 @@ public static partial class BanglaText
         w["Appointment cancelled."] = "অ্যাপয়েন্টমেন্ট বাতিল করা হয়েছে।";
         w["The status of this appointment has already changed."] = "এই অ্যাপয়েন্টমেন্টের অবস্থা আগেই বদলে গেছে।";
 
+        // ---- booking for a walk-in or phone patient ----
+        w["New booking"] = "নতুন বুকিং";
+        w["Book a time for a patient who phoned or walked in. The booking is confirmed at once."] = "ফোন করে বা সরাসরি আসা রোগীর জন্য সময় বুক করুন। বুকিং সঙ্গে সঙ্গে নিশ্চিত হয়ে যাবে।";
+        w["Choose a doctor"] = "ডাক্তার বেছে নিন";
+        w["Show free times"] = "ফাঁকা সময় দেখান";
+        w["Free times"] = "ফাঁকা সময়";
+        w["Account email (optional)"] = "অ্যাকাউন্টের ইমেইল (ঐচ্ছিক)";
+        w["Only if the patient already has an account. The booking then shows in their account and they get an email."] = "শুধু যদি রোগীর আগে থেকে অ্যাকাউন্ট থাকে। তখন বুকিং তাঁর অ্যাকাউন্টে দেখা যাবে এবং তিনি ইমেইল পাবেন।";
+        w["Choose a time."] = "একটি সময় বেছে নিন।";
+        w["No account with this email."] = "এই ইমেইলে কোনো অ্যাকাউন্ট নেই।";
+        w["Appointment booked for {0}."] = "{0}-এর জন্য অ্যাপয়েন্টমেন্ট বুক করা হয়েছে।";
+        w["Walk-in"] = "সরাসরি";
+        w["Book"] = "বুক করুন";
+
         // ---- doctors ----
         w["Add doctor"] = "ডাক্তার যোগ করুন";
         w["Edit doctor"] = "ডাক্তারের তথ্য বদলান";

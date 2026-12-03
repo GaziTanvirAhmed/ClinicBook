@@ -1,0 +1,86 @@
+@model AdminBookingViewModel
+@{
+    ViewData["Title"] = T["New booking"].Value;
+}
+
+<a asp-action="Index" class="d-inline-block mb-3">&larr; @T["All appointments"]</a>
+
+<h1 class="h3 mb-1">@T["New booking"]</h1>
+<p class="text-secondary">@T["Book a time for a patient who phoned or walked in. The booking is confirmed at once."]</p>
+
+<form method="get" asp-action="New" class="panel mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-6">
+            <label for="doctorId" class="form-label">@T["Doctor"]</label>
+            <select id="doctorId" name="doctorId" class="form-select">
+                <option value="">@T["Choose a doctor"]</option>
+                @foreach (var doctor in Model.Doctors)
+                {
+                    <option value="@doctor.Id" selected="@(Model.DoctorId == doctor.Id)">@T[doctor.Name]</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-outline-primary">@T["Show free times"]</button>
+        </div>
+    </div>
+</form>
+
+@if (Model.DoctorId > 0)
+{
+    <form asp-action="New" method="post" class="panel">
+        <input type="hidden" asp-for="DoctorId" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <h2 class="h5">@T["Free times"]</h2>
+        @if (Model.Slots.Count == 0)
+        {
+            <div class="alert alert-info">@T["No free times right now. Please check again later."]</div>
+        }
+        else
+        {
+            <div class="mb-3 slot-picker">
+                @foreach (var day in Model.Slots.GroupBy(s => s.StartsAt.Date))
+                {
+                    <div class="fw-semibold small text-secondary mt-2 mb-1">@Lang.DayHeading(day.Key)</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var slot in day)
+                        {
+                            <div>
+                                <input type="radio" class="btn-check" name="SlotId" id="slot-@slot.Id" value="@slot.Id" checked="@(Model.SlotId == slot.Id)" autocomplete="off" />
+                                <label class="btn btn-outline-primary btn-sm" for="slot-@slot.Id">@Lang.Time(slot.StartsAt)</label>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        <span asp-validation-for="SlotId" class="text-danger d-block mb-2"></span>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="PatientName" class="form-label"></label>
+                <input asp-for="PatientName" class="form-control" maxlength="100" />
+                <span asp-validation-for="PatientName" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label"></label>
+                <input asp-for="Phone" class="form-control" inputmode="numeric" maxlength="11" />
+                <span asp-validation-for="Phone" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="AccountEmail" class="form-label"></label>
+                <input asp-for="AccountEmail" type="email" class="form-control" maxlength="100" />
+                <div class="form-text">@T["Only if the patient already has an account. The booking then shows in their account and they get an email."]</div>
+                <span asp-validation-for="AccountEmail" class="text-danger"></span>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4" disabled="@(Model.Slots.Count == 0)">@T["Book appointment"]</button>
+        <a asp-action="Index" class="btn btn-outline-secondary mt-4">@T["Cancel"]</a>
+    </form>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -10,7 +10,10 @@
         <h1 class="h3 mb-0">@T["Dashboard"]</h1>
         <div class="text-secondary">@Lang.LongDate(DateTime.Today)</div>
     </div>
-    <a asp-controller="ManageAppointments" asp-action="Index" class="btn btn-outline-primary">@T["All appointments"]</a>
+    <div class="d-flex gap-2">
+        <a asp-controller="ManageAppointments" asp-action="New" class="btn btn-primary">@T["New booking"]</a>
+        <a asp-controller="ManageAppointments" asp-action="Index" class="btn btn-outline-primary">@T["All appointments"]</a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">

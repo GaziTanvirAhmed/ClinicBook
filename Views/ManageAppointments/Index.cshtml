@@ -24,7 +24,10 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">@T["Appointments"]</h1>
-    <a asp-action="Export" asp-all-route-data="Route()" class="btn btn-outline-primary">@T["Download CSV"]</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Export" asp-all-route-data="Route()" class="btn btn-outline-primary">@T["Download CSV"]</a>
+        <a asp-action="New" class="btn btn-primary">@T["New booking"]</a>
+    </div>
 </div>
 
 <partial name="_Messages" />
@@ -95,7 +98,7 @@ else
                     <tr>
                         <td>@appointment.TimeSlot!.StartsAt.ForDisplay()</td>
                         <td>@T[appointment.TimeSlot.Doctor!.Name]</td>
-                        <td>@appointment.PatientName</td>
+                        <td>@appointment.PatientName@if (appointment.UserId is null){<span class="badge text-bg-light border ms-1">@T["Walk-in"]</span>}</td>
                         <td>@appointment.Phone</td>
                         <td><partial name="_StatusBadge" model="appointment.Status" /></td>
                         <td class="text-end text-nowrap">

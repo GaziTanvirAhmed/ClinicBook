@@ -5,6 +5,7 @@ using ClinicBook.Models;
 using ClinicBook.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 
@@ -45,6 +46,96 @@ public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMa
             Filter = filter, Items = items, Doctors = doctors,
             Total = total, Page = page, Pages = pages, PageSize = PageSize,
         });
+    }
+
+    // The clinic books a time for a patient who phoned or walked in.
+    // GET /ManageAppointments/New?doctorId=2 shows that doctor's free times; ?slotId=7 picks one.
+    public async Task<IActionResult> New(int? doctorId, int? slotId)
+    {
+        if (slotId is { } sid)
+        {
+            var slot = await db.TimeSlots.AsNoTracking().FirstOrDefaultAsync(s => s.Id == sid);
+            if (slot is null) return NotFound();
+            doctorId = slot.DoctorId;
+        }
+        var model = new AdminBookingViewModel { DoctorId = doctorId ?? 0, SlotId = slotId ?? 0 };
+        await FillAsync(model);
+        return View(model);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> New(AdminBookingViewModel model)
+    {
+        var slot = await db.TimeSlots.AsNoTracking().Include(s => s.Appointments)
+            .FirstOrDefaultAsync(s => s.Id == model.SlotId);
+        if (slot is null)
+        {
+            ModelState.AddModelError(nameof(model.SlotId), t["Choose a time."].Value);
+        }
+        else
+        {
+            model.DoctorId = slot.DoctorId;
+            if (slot.StartsAt <= DateTime.Now || slot.IsBooked)
+            {
+                ModelState.AddModelError(nameof(model.SlotId), t["Sorry, that time is no longer available. Please choose another one."].Value);
+            }
+        }
+
+        // The account is found by its email. Never created, never changed.
+        string? userId = null;
+        if (!string.IsNullOrWhiteSpace(model.AccountEmail) && ModelState.GetFieldValidationState(nameof(model.AccountEmail)) != Microsoft.AspNetCore.Mvc.ModelBinding.ModelValidationState.Invalid)
+        {
+            var email = model.AccountEmail.Trim().ToUpperInvariant();
+            userId = await db.Users.AsNoTracking().Where(u => u.NormalizedEmail == email).Select(u => u.Id).FirstOrDefaultAsync();
+            if (userId is null) ModelState.AddModelError(nameof(model.AccountEmail), t["No account with this email."].Value);
+        }
+
+        if (!ModelState.IsValid)
+        {
+            await FillAsync(model);
+            return View(model);
+        }
+
+        var appointment = new Appointment
+        {
+            TimeSlotId = slot!.Id,
+            UserId = userId,
+            PatientName = model.PatientName.Trim(),
+            Phone = model.Phone,
+            Language = Lang.Current,
+            Status = AppointmentStatus.Confirmed, // the clinic itself is booking, so no one needs to confirm
+        };
+        db.Appointments.Add(appointment);
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
+        {
+            // Someone else took the time at the same moment. The unique index let only one in.
+            ModelState.AddModelError(nameof(model.SlotId), t["Sorry, that time is no longer available. Please choose another one."].Value);
+            db.ChangeTracker.Clear();
+            await FillAsync(model);
+            return View(model);
+        }
+
+        if (userId is not null) await mailer.SendAsync(appointment.Id, AppointmentEmail.Confirmed);
+        TempData["Message"] = t["Appointment booked for {0}.", appointment.PatientName].Value;
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task FillAsync(AdminBookingViewModel model)
+    {
+        model.Doctors = (await db.Doctors.AsNoTracking().OrderBy(d => d.Name).Select(d => new { d.Id, d.Name }).ToListAsync())
+            .Select(d => (d.Id, d.Name)).ToList();
+        if (model.DoctorId > 0)
+        {
+            var now = DateTime.Now;
+            model.Slots = await db.TimeSlots.AsNoTracking().Include(s => s.Appointments)
+                .Where(s => s.DoctorId == model.DoctorId && s.StartsAt > now)
+                .OrderBy(s => s.StartsAt).Take(200).ToListAsync();
+            model.Slots = model.Slots.Where(s => !s.IsBooked).Take(60).ToList();
+        }
     }
 
     // A spreadsheet file (CSV) of the same list, for accounting or for the clinic's own records.
