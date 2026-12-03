@@ -28,7 +28,18 @@ This is a demo project. All doctors, patients and phone numbers are made up.
 - See appointments from today onward, then confirm or cancel them
 - Search and filter appointments (name, mobile, doctor, email, status, dates), page through them and download them as a CSV file
 - Patients: every account that booked, with upcoming, visited and cancelled counts, the full appointment history and the patient's profile (age, blood group, allergies, emergency contact). Search works on name, email and mobile
+- Book a time for patients who phone or walk in (confirmed at once)
+- Move an appointment to another free time (patients can do the same for their own upcoming ones); both sides get an email
+- Doctor days off: no times can be booked on those days
 - Doctors and times that have booking history cannot be deleted
+- Give a doctor a login (Manage doctors, Edit): set or reset the password, or remove the login
+
+**Doctor** (own login, own portal)
+
+- Lands on "My schedule": today, requests waiting, the next 7 days, free times and the next day off
+- Sees only their own appointments, with the patient's profile and history with that doctor
+- Confirms or cancels their own appointments (the patient gets an email)
+- Manages their own visit times and days off; other doctors' data and the admin screens are not reachable
 
 | Choose a time | Book it |
 |---|---|

@@ -5,7 +5,10 @@
     DayOfWeek[] weekDays = [DayOfWeek.Saturday, DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday];
 }
 
-<a asp-controller="ManageDoctors" asp-action="Index" class="d-inline-block mb-3">&larr; @T["Manage doctors"]</a>
+@if (User.IsInRole(ClinicBook.Data.AdminSetup.Role))
+{
+    <a asp-controller="ManageDoctors" asp-action="Index" class="d-inline-block mb-3">&larr; @T["Manage doctors"]</a>
+}
 
 <h1 class="h3 mb-1">@T["Time slots: {0}", T[Model.Doctor.Name].Value]</h1>
 <p class="text-secondary">@T["Visiting hours"]: @Lang.Digits(T[Model.Doctor.VisitingHours].Value) &middot; <a asp-controller="ManageOffDays" asp-action="Index" asp-route-doctorId="@Model.Doctor.Id">@T["Days off"]</a></p>
@@ -97,7 +100,7 @@ else
                         <td>@slot.StartsAt.ForDisplay()</td>
                         <td>@T[slot.IsBooked ? "Booked" : slot.StartsAt <= DateTime.Now ? "Passed" : Model.IsOff(slot.StartsAt) ? "Day off" : "Free"]</td>
                         <td class="text-end">
-                            @if (!slot.IsBooked && slot.StartsAt > DateTime.Now && !Model.IsOff(slot.StartsAt))
+                            @if (User.IsInRole(ClinicBook.Data.AdminSetup.Role) && !slot.IsBooked && slot.StartsAt > DateTime.Now && !Model.IsOff(slot.StartsAt))
                             {
                                 <a asp-controller="ManageAppointments" asp-action="New" asp-route-slotId="@slot.Id" class="btn btn-sm btn-outline-primary">@T["Book"]</a>
                             }

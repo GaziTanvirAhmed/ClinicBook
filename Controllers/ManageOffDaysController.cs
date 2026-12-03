@@ -10,13 +10,14 @@ using Microsoft.Extensions.Localization;
 namespace ClinicBook.Controllers;
 
 // The admin marks days when a doctor is away. Times on those days cannot be booked.
-[Authorize(Roles = AdminSetup.Role)]
+[Authorize(Roles = AdminSetup.Role + "," + AdminSetup.DoctorRole)]
 [AutoValidateAntiforgeryToken]
-public class ManageOffDaysController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t) : Controller
+public class ManageOffDaysController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t, DoctorAccess access) : Controller
 {
     // GET /ManageOffDays?doctorId=3
     public async Task<IActionResult> Index(int doctorId)
     {
+        if (!await access.MayManageAsync(User, doctorId)) return Forbid();
         var model = await BuildAsync(doctorId, new OffDayForm { DoctorId = doctorId });
         return model is null ? NotFound() : View(model);
     }
@@ -24,6 +25,7 @@ public class ManageOffDaysController(ApplicationDbContext db, AppointmentMailer 
     [HttpPost]
     public async Task<IActionResult> Add(int doctorId, [Bind(Prefix = "Form")] OffDayForm form)
     {
+        if (!await access.MayManageAsync(User, doctorId)) return Forbid();
         if (!await db.Doctors.AnyAsync(d => d.Id == doctorId)) return NotFound();
         form.DoctorId = doctorId;
 
@@ -78,6 +80,7 @@ public class ManageOffDaysController(ApplicationDbContext db, AppointmentMailer 
     {
         var off = await db.OffDays.FirstOrDefaultAsync(o => o.Id == id);
         if (off is null) return NotFound();
+        if (!await access.MayManageAsync(User, off.DoctorId)) return Forbid();
 
         db.OffDays.Remove(off);
         await db.SaveChangesAsync();

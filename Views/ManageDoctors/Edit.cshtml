@@ -12,6 +12,50 @@
     <a asp-action="Index" class="btn btn-outline-secondary">@T["Cancel"]</a>
 </form>
 
+<div class="panel col-lg-7 mt-4">
+    <h2 class="h5">@T["Doctor login"]</h2>
+    <partial name="_Messages" />
+    @if (ViewData["LoginEmail"] is string loginEmail)
+    {
+        <p class="text-secondary">@T["This doctor can log in to see their own schedule and patients."]</p>
+        <p>@T["Login email"]: <strong>@loginEmail</strong></p>
+        <form asp-action="SetLoginPassword" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end mb-3">
+            <div class="col-md-5">
+                <label for="ln-pw" class="form-label">@T["New password"]</label>
+                <input id="ln-pw" name="Password" type="password" class="form-control" autocomplete="new-password" required maxlength="100" />
+            </div>
+            <div class="col-md-5">
+                <label for="ln-pw2" class="form-label">@T["Confirm password"]</label>
+                <input id="ln-pw2" name="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" required maxlength="100" />
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-outline-primary">@T["Set new password"]</button></div>
+        </form>
+        <form asp-action="RemoveLogin" asp-route-id="@Model.Id" method="post" data-confirm="@T["Remove the login? The doctor will not be able to log in any more."]">
+            <button type="submit" class="btn btn-outline-danger btn-sm">@T["Remove login"]</button>
+        </form>
+    }
+    else
+    {
+        <p class="text-secondary">@T["Give this doctor a login to see their own schedule and patients. The doctor can change the password later."]</p>
+        <form asp-action="CreateLogin" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label for="ln-email" class="form-label">@T["Email"]</label>
+                <input id="ln-email" name="Email" type="email" class="form-control" autocomplete="off" required maxlength="100" />
+            </div>
+            <div class="col-md-6"></div>
+            <div class="col-md-5">
+                <label for="ln-pw" class="form-label">@T["Password"]</label>
+                <input id="ln-pw" name="Password" type="password" class="form-control" autocomplete="new-password" required maxlength="100" />
+            </div>
+            <div class="col-md-5">
+                <label for="ln-pw2" class="form-label">@T["Confirm password"]</label>
+                <input id="ln-pw2" name="ConfirmPassword" type="password" class="form-control" autocomplete="new-password" required maxlength="100" />
+            </div>
+            <div class="col-auto"><button type="submit" class="btn btn-primary">@T["Create login"]</button></div>
+        </form>
+    }
+</div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

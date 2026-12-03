@@ -8,6 +8,10 @@ public class Doctor
 {
     public int Id { get; set; }
 
+    // The login of this doctor (role "Doctor"). Empty when the doctor has no login.
+    // Set by the admin only; it is not in the form fields, so it cannot be posted.
+    public string? UserId { get; set; }
+
     [Display(Name = "Name"), Required, StringLength(100)]
     public string Name { get; set; } = "";
 

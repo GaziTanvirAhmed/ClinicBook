@@ -31,6 +31,14 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .HasIndex(s => new { s.DoctorId, s.StartsAt })
             .IsUnique();
 
+        builder.Entity<Doctor>(doctor =>
+        {
+            // One login belongs to one doctor. A removed login leaves the doctor in place.
+            doctor.HasOne<Microsoft.AspNetCore.Identity.IdentityUser>().WithMany().HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+            doctor.HasIndex(d => d.UserId).IsUnique().HasFilter("\"UserId\" IS NOT NULL");
+        });
+
         builder.Entity<OffDay>(off =>
         {
             off.Property(o => o.Reason).HasMaxLength(100);

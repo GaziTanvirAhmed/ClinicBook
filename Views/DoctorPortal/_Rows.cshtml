@@ -1,0 +1,47 @@
+@model List<Appointment>
+@* The appointment rows of the doctor's pages. Actions only for times that have not passed. *@
+@{
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>@T["Time"]</th>
+                <th>@T["Patient"]</th>
+                <th>@T["Mobile"]</th>
+                <th>@T["Status"]</th>
+                <th class="text-end">@T["Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                var future = appointment.TimeSlot!.StartsAt > DateTime.Now;
+                <tr>
+                    <td>@appointment.TimeSlot.StartsAt.ForDisplay()</td>
+                    <td>@appointment.PatientName</td>
+                    <td>@appointment.Phone</td>
+                    <td><partial name="_StatusBadge" model="appointment.Status" /></td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Patient" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-secondary">@T["Patient info"]</a>
+                        @if (future && appointment.Status == AppointmentStatus.Pending)
+                        {
+                            <form asp-action="Confirm" asp-route-id="@appointment.Id" method="post" class="d-inline">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-sm btn-success">@T["Confirm"]</button>
+                            </form>
+                        }
+                        @if (future && appointment.Status != AppointmentStatus.Cancelled)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@appointment.Id" method="post" class="d-inline" data-confirm="@T["Cancel this appointment?"]">
+                                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@T["Cancel"]</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

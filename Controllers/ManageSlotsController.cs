@@ -1,6 +1,7 @@
 using ClinicBook.Data;
 using ClinicBook.Localization;
 using ClinicBook.Models;
+using ClinicBook.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
@@ -9,15 +10,17 @@ using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Controllers;
 
-[Authorize(Roles = AdminSetup.Role)]
+[Authorize(Roles = AdminSetup.Role + "," + AdminSetup.DoctorRole)]
+// Admins work with every doctor, a doctor only with their own times (see DoctorAccess).
 [AutoValidateAntiforgeryToken]
-public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<SharedResource> t) : Controller
+public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<SharedResource> t, DoctorAccess access) : Controller
 {
     private const int SqliteUniqueError = 2067;
 
     // GET /ManageSlots?doctorId=3
     public async Task<IActionResult> Index(int doctorId)
     {
+        if (!await access.MayManageAsync(User, doctorId)) return Forbid();
         var model = await BuildModel(doctorId, new NewSlot(), new ScheduleForm());
         return model is null ? NotFound() : View(model);
     }
@@ -25,6 +28,7 @@ public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<Sha
     [HttpPost]
     public async Task<IActionResult> Add(int doctorId, [Bind(Prefix = nameof(ManageSlotsViewModel.NewSlot))] NewSlot newSlot)
     {
+        if (!await access.MayManageAsync(User, doctorId)) return Forbid();
         if (!await db.Doctors.AnyAsync(d => d.Id == doctorId)) return NotFound();
 
         const string field = "NewSlot.StartsAt";
@@ -56,6 +60,7 @@ public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<Sha
     [HttpPost]
     public async Task<IActionResult> Generate(int doctorId, [Bind(Prefix = nameof(ManageSlotsViewModel.Schedule))] ScheduleForm schedule)
     {
+        if (!await access.MayManageAsync(User, doctorId)) return Forbid();
         if (!await db.Doctors.AnyAsync(d => d.Id == doctorId)) return NotFound();
 
         var wanted = ModelState.IsValid ? schedule.BuildTimes(DateTime.Now) : [];
@@ -113,6 +118,7 @@ public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<Sha
     {
         var slot = await db.TimeSlots.Include(s => s.Appointments).FirstOrDefaultAsync(s => s.Id == id);
         if (slot is null) return NotFound();
+        if (!await access.MayManageAsync(User, slot.DoctorId)) return Forbid();
 
         if (slot.Appointments.Count > 0)
         {

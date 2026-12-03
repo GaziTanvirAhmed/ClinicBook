@@ -1,0 +1,45 @@
+@model DoctorPatientViewModel
+@{
+    ViewData["Title"] = T["Patient info"].Value;
+    var a = Model.Appointment;
+    var p = Model.Profile;
+}
+
+<a asp-action="Appointments" class="d-inline-block mb-3">&larr; @T["My appointments"]</a>
+
+<h1 class="h3 mb-1">@a.PatientName</h1>
+<p class="text-secondary">@T["Booked for"] @a.TimeSlot!.StartsAt.ForDisplay() &middot; @a.Phone</p>
+
+@if (p is not null)
+{
+    <section class="profile-card">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">@T["Age"]</dt><dd class="col-sm-9">@(p.Age(DateOnly.FromDateTime(DateTime.Today)) is { } age ? T["{0} years", age].Value : T["Not given"].Value)</dd>
+            <dt class="col-sm-3">@T["Gender"]</dt><dd class="col-sm-9">@T[p.Gender?.ToString() ?? "Not stated"]</dd>
+            <dt class="col-sm-3">@T["Blood group"]</dt><dd class="col-sm-9">@(p.BloodGroup ?? T["Not known"].Value)</dd>
+            <dt class="col-sm-3">@T["Allergies"]</dt><dd class="col-sm-9">@(p.Allergies ?? T["None told"].Value)</dd>
+            <dt class="col-sm-3">@T["Medical notes"]</dt><dd class="col-sm-9 mb-0" style="white-space:pre-line">@(p.MedicalNotes ?? T["None told"].Value)</dd>
+        </dl>
+    </section>
+}
+else
+{
+    <p class="text-secondary">@T["No medical information is available for this patient."]</p>
+}
+
+<h2 class="h5 mt-4">@T["Visits with you"]</h2>
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>@T["Time"]</th><th>@T["Patient"]</th><th>@T["Status"]</th></tr></thead>
+        <tbody>
+            @foreach (var h in Model.History)
+            {
+                <tr>
+                    <td>@h.TimeSlot!.StartsAt.ForDisplay()</td>
+                    <td>@h.PatientName</td>
+                    <td><partial name="_StatusBadge" model="h.Status" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

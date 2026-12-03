@@ -1,0 +1,43 @@
+@model DoctorHomeViewModel
+@{
+    ViewData["Title"] = T["My schedule"].Value;
+}
+
+<div class="mb-3">
+    <h1 class="h3 mb-0">@T["My schedule"]</h1>
+    <div class="text-secondary">@T[Model.Doctor.Name] &middot; @Lang.LongDate(DateTime.Today)</div>
+</div>
+
+<partial name="_Messages" />
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="stat-card h-100"><div class="stat-number">@Lang.Num(Model.Today.Count)</div><div class="text-secondary">@T["Appointments today"]</div></div></div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card h-100 @(Model.PendingCount > 0 ? "stat-attention" : "")">
+            <div class="stat-number">@Lang.Num(Model.PendingCount)</div>
+            <div class="text-secondary">@T["Waiting for confirmation"]</div>
+            @if (Model.PendingCount > 0) { <a asp-action="Appointments" class="small">@T["Review them"]</a> }
+        </div>
+    </div>
+    <div class="col-6 col-lg-3"><div class="stat-card h-100"><div class="stat-number">@Lang.Num(Model.NextWeekCount)</div><div class="text-secondary">@T["Appointments, next 7 days"]</div></div></div>
+    <div class="col-6 col-lg-3"><div class="stat-card h-100"><div class="stat-number">@Lang.Num(Model.FreeTimesNextWeek)</div><div class="text-secondary">@T["Free times, next 7 days"]</div></div></div>
+</div>
+
+@if (Model.NextOffDay is { } off)
+{
+    <div class="alert alert-warning">
+        @T["Next day off"]: @(off.FromDate == off.ToDate ? Lang.LongDate(off.FromDate) : Lang.LongDate(off.FromDate) + " - " + Lang.LongDate(off.ToDate))@(string.IsNullOrWhiteSpace(off.Reason) ? "" : " (" + off.Reason + ")")
+    </div>
+}
+
+<div class="panel">
+    <h2 class="h5 mb-3">@T["Today's appointments"]</h2>
+    @if (Model.Today.Count == 0)
+    {
+        <div class="text-secondary">@T["No appointments today."]</div>
+    }
+    else
+    {
+        <partial name="_Rows" model="Model.Today" />
+    }
+</div>

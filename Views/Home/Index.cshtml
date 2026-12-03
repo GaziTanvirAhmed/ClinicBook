@@ -17,6 +17,10 @@
                 {
                     <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary btn-lg px-4">@T["Create an account"]</a>
                 }
+                else if (User.IsInRole(ClinicBook.Data.AdminSetup.DoctorRole))
+                {
+                    <a asp-controller="DoctorPortal" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">@T["My schedule"]</a>
+                }
                 else
                 {
                     <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">@T["My appointments"]</a>

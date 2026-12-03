@@ -9,18 +9,41 @@
     var clinic = await Clinic.GetAsync();
     var returnUrl = Context.Request.Path + Context.Request.QueryString;
     var current = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
-    var pending = await Db.Appointments.AsNoTracking()
-        .CountAsync(a => a.Status == AppointmentStatus.Pending && a.TimeSlot!.StartsAt > DateTime.Now);
+    var isDoctor = User.IsInRole(ClinicBook.Data.AdminSetup.DoctorRole) && !User.IsInRole(ClinicBook.Data.AdminSetup.Role);
+    var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+    int? ownDoctor = isDoctor && userId is not null
+        ? await Db.Doctors.AsNoTracking().Where(d => d.UserId == userId).Select(d => (int?)d.Id).FirstOrDefaultAsync()
+        : null;
 
-    // controller, text, icon path (24x24 outline icons)
-    var items = new (string Controller, string Text, string Icon)[]
-    {
-        ("Dashboard", T["Dashboard"].Value, "<rect x='3' y='3' width='7' height='9' rx='1'/><rect x='14' y='3' width='7' height='5' rx='1'/><rect x='14' y='12' width='7' height='9' rx='1'/><rect x='3' y='16' width='7' height='5' rx='1'/>"),
-        ("ManageAppointments", T["All appointments"].Value, "<rect x='3' y='4' width='18' height='18' rx='3'/><path d='M16 2v4M8 2v4M3 10h18'/>"),
-        ("ManageDoctors", T["Manage doctors"].Value, "<path d='M12 3v18M3 12h18'/><circle cx='12' cy='12' r='9'/>"),
-        ("Patients", T["Patients"].Value, "<circle cx='9' cy='8' r='4'/><path d='M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 010 8M22 21c0-3-2-5-4-6'/>"),
-        ("Settings", T["Settings"].Value, "<circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z'/>"),
-    };
+    // An admin is told about every request, a doctor only about their own.
+    var pendingQuery = Db.Appointments.AsNoTracking()
+        .Where(a => a.Status == AppointmentStatus.Pending && a.TimeSlot!.StartsAt > DateTime.Now);
+    if (isDoctor) pendingQuery = pendingQuery.Where(a => a.TimeSlot!.DoctorId == ownDoctor);
+    var pending = await pendingQuery.CountAsync();
+
+    // controller, action, doctor id for the link, text, icon (24x24 outline icons), the item that shows the badge
+    var iconDash = "<rect x='3' y='3' width='7' height='9' rx='1'/><rect x='14' y='3' width='7' height='5' rx='1'/><rect x='14' y='12' width='7' height='9' rx='1'/><rect x='3' y='16' width='7' height='5' rx='1'/>";
+    var iconCalendar = "<rect x='3' y='4' width='18' height='18' rx='3'/><path d='M16 2v4M8 2v4M3 10h18'/>";
+    var iconDoctors = "<path d='M12 3v18M3 12h18'/><circle cx='12' cy='12' r='9'/>";
+    var iconPeople = "<circle cx='9' cy='8' r='4'/><path d='M2 21c0-4 3-7 7-7s7 3 7 7M17 4a4 4 0 010 8M22 21c0-3-2-5-4-6'/>";
+    var iconCog = "<circle cx='12' cy='12' r='3'/><path d='M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z'/>";
+    var items = isDoctor
+        ? new (string Controller, string Action, int? DoctorId, string Text, string Icon, bool Badge)[]
+        {
+            ("DoctorPortal", "Index", null, T["My schedule"].Value, iconDash, false),
+            ("DoctorPortal", "Appointments", null, T["My appointments"].Value, iconCalendar, true),
+            ("ManageSlots", "Index", ownDoctor, T["Time slots"].Value, iconDoctors, false),
+            ("ManageOffDays", "Index", ownDoctor, T["Days off"].Value, iconCog, false),
+        }
+        : new (string Controller, string Action, int? DoctorId, string Text, string Icon, bool Badge)[]
+        {
+            ("Dashboard", "Index", null, T["Dashboard"].Value, iconDash, false),
+            ("ManageAppointments", "Index", null, T["All appointments"].Value, iconCalendar, true),
+            ("ManageDoctors", "Index", null, T["Manage doctors"].Value, iconDoctors, false),
+            ("Patients", "Index", null, T["Patients"].Value, iconPeople, false),
+            ("Settings", "Index", null, T["Settings"].Value, iconCog, false),
+        };
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
 }
 <!DOCTYPE html>
 <html lang="@Lang.Current">
@@ -51,24 +74,27 @@
                 <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#adminMenu" aria-label="@T["Close"]"></button>
             </div>
             <div class="offcanvas-body admin-side-body">
-                <a class="admin-brand d-none d-lg-flex" asp-area="" asp-controller="Dashboard" asp-action="Index">
+                <a class="admin-brand d-none d-lg-flex" asp-area="" asp-controller="@(isDoctor ? "DoctorPortal" : "Dashboard")" asp-action="Index">
                     @if (clinic.HasLogo)
                     {
                         <img src="~/Brand/Logo?v=@clinic.LogoVersion" alt="" class="brand-logo" />
                     }
                     <span>@clinic.Name</span>
                 </a>
-                <div class="admin-side-label">@T["Admin"]</div>
+                <div class="admin-side-label">@T[isDoctor ? "Doctor" : "Admin"]</div>
                 <nav class="admin-nav" aria-label="@T["Admin menu"]">
                     @foreach (var item in items)
                     {
                         var active = string.Equals(current, item.Controller, StringComparison.OrdinalIgnoreCase)
-                            || (item.Controller == "ManageDoctors" && (string.Equals(current, "ManageSlots", StringComparison.OrdinalIgnoreCase) || string.Equals(current, "ManageOffDays", StringComparison.OrdinalIgnoreCase)));
-                        <a class="admin-link @(active ? "active" : "")" asp-area="" asp-controller="@item.Controller" asp-action="Index"
+                            && (item.Controller != "DoctorPortal" || string.Equals(currentAction, item.Action, StringComparison.OrdinalIgnoreCase)
+                                || (item.Action == "Appointments" && string.Equals(currentAction, "Patient", StringComparison.OrdinalIgnoreCase)))
+                            || (!isDoctor && item.Controller == "ManageDoctors"
+                                && (string.Equals(current, "ManageSlots", StringComparison.OrdinalIgnoreCase) || string.Equals(current, "ManageOffDays", StringComparison.OrdinalIgnoreCase)));
+                        <a class="admin-link @(active ? "active" : "")" asp-area="" asp-controller="@item.Controller" asp-action="@item.Action" asp-route-doctorId="@item.DoctorId"
                            aria-current="@(active ? "page" : null)">
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(item.Icon)</svg>
                             <span>@item.Text</span>
-                            @if (item.Controller == "ManageAppointments" && pending > 0)
+                            @if (item.Badge && pending > 0)
                             {
                                 <span class="badge rounded-pill text-bg-warning ms-auto" title="@T["Waiting for confirmation"]">@Lang.Num(pending)</span>
                             }

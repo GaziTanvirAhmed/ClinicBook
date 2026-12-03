@@ -141,12 +141,19 @@ namespace ClinicBook.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("VisitingHours")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("\"UserId\" IS NOT NULL");
 
                     b.ToTable("Doctors");
                 });
@@ -462,6 +469,14 @@ namespace ClinicBook.Migrations
                     b.Navigation("TimeSlot");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ClinicBook.Models.Doctor", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("ClinicBook.Models.OffDay", b =>

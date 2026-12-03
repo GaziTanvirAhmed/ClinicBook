@@ -42,10 +42,16 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Doctors" asp-action="Index">@T["Doctors"]</a>
                         </li>
-                        @if (User.Identity?.IsAuthenticated == true && !User.IsInRole(ClinicBook.Data.AdminSetup.Role))
+                        @if (User.Identity?.IsAuthenticated == true && !User.IsInRole(ClinicBook.Data.AdminSetup.Role) && !User.IsInRole(ClinicBook.Data.AdminSetup.DoctorRole))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Appointments" asp-action="Index">@T["My appointments"]</a>
+                            </li>
+                        }
+                        @if (User.IsInRole(ClinicBook.Data.AdminSetup.DoctorRole))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="DoctorPortal" asp-action="Index">@T["My schedule"]</a>
                             </li>
                         }
                         @if (User.IsInRole(ClinicBook.Data.AdminSetup.Role))

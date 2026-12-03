@@ -21,7 +21,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddErrorDescriber<LocalizedIdentityErrors>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-// An admin who logs in lands on the dashboard instead of the public home page.
+// An admin or a doctor who logs in lands on their own start page instead of the public home page.
 // The sign-in event only marks the request; the redirect is changed just before it is sent.
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -29,7 +29,8 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Events.OnSignedIn = async context =>
     {
         await signedIn(context);
-        if (context.Principal?.IsInRole(AdminSetup.Role) == true) context.HttpContext.Items["AdminSignedIn"] = true;
+        if (context.Principal?.IsInRole(AdminSetup.Role) == true) context.HttpContext.Items["PortalHome"] = "/Dashboard";
+        else if (context.Principal?.IsInRole(AdminSetup.DoctorRole) == true) context.HttpContext.Items["PortalHome"] = "/DoctorPortal";
     };
 });
 
@@ -41,6 +42,7 @@ builder.Services.AddTransient<SmtpEmailSender>();
 builder.Services.AddTransient<IEmailSender>(sp => sp.GetRequiredService<SmtpEmailSender>());
 builder.Services.AddScoped<AppointmentMailer>();
 builder.Services.AddScoped<AppointmentRescheduler>();
+builder.Services.AddScoped<DoctorAccess>();
 builder.Services.AddScoped<ClinicProfile>();
 builder.Services.AddHostedService<ReminderService>();
 
@@ -60,10 +62,10 @@ app.Use(async (context, next) =>
 {
     context.Response.OnStarting(() =>
     {
-        if (context.Items.ContainsKey("AdminSignedIn") && context.Response.StatusCode == StatusCodes.Status302Found
+        if (context.Items["PortalHome"] is string home && context.Response.StatusCode == StatusCodes.Status302Found
             && context.Response.Headers.Location.ToString() is "/" or "")
         {
-            context.Response.Headers.Location = "/Dashboard";
+            context.Response.Headers.Location = home;
         }
         return Task.CompletedTask;
     });

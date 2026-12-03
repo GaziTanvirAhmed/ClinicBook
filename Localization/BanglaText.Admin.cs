@@ -86,6 +86,29 @@ public static partial class BanglaText
         w["Walk-in"] = "সরাসরি";
         w["Book"] = "বুক করুন";
 
+        // ---- doctor login and doctor portal ----
+        w["Doctor"] = "ডাক্তার";
+        w["Doctor login"] = "ডাক্তারের লগইন";
+        w["This doctor can log in to see their own schedule and patients."] = "এই ডাক্তার লগইন করে নিজের সময়সূচি ও রোগী দেখতে পারেন।";
+        w["Give this doctor a login to see their own schedule and patients. The doctor can change the password later."] = "নিজের সময়সূচি ও রোগী দেখার জন্য এই ডাক্তারকে একটি লগইন দিন। ডাক্তার পরে পাসওয়ার্ড বদলাতে পারবেন।";
+        w["Login email"] = "লগইনের ইমেইল";
+        w["Set new password"] = "নতুন পাসওয়ার্ড দিন";
+        w["Create login"] = "লগইন তৈরি করুন";
+        w["Remove login"] = "লগইন সরান";
+        w["Remove the login? The doctor will not be able to log in any more."] = "লগইন সরাবেন? ডাক্তার আর লগইন করতে পারবেন না।";
+        w["This doctor already has a login."] = "এই ডাক্তারের আগে থেকেই লগইন আছে।";
+        w["The login could not be created."] = "লগইন তৈরি করা যায়নি।";
+        w["Login created for {0}."] = "{0}-এর জন্য লগইন তৈরি হয়েছে।";
+        w["The password was changed."] = "পাসওয়ার্ড বদলানো হয়েছে।";
+        w["The login was removed."] = "লগইন সরানো হয়েছে।";
+        w["My schedule"] = "আমার সময়সূচি";
+        w["Your login is not linked to a doctor yet. Please ask the clinic."] = "আপনার লগইন এখনও কোনো ডাক্তারের সাথে যুক্ত নয়। অনুগ্রহ করে ক্লিনিকে জানান।";
+        w["Next day off"] = "পরের ছুটি";
+        w["Patient info"] = "রোগীর তথ্য";
+        w["Booked for"] = "বুক করা সময়";
+        w["No medical information is available for this patient."] = "এই রোগীর কোনো চিকিৎসা তথ্য নেই।";
+        w["Visits with you"] = "আপনার সাথে আগের সাক্ষাৎ";
+
         // ---- moving an appointment ----
         w["Move"] = "সময় বদলান";
         w["Move appointment"] = "অ্যাপয়েন্টমেন্ট সরান";

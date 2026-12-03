@@ -7,6 +7,7 @@ namespace ClinicBook.Data;
 public static class AdminSetup
 {
     public const string Role = "Admin";
+    public const string DoctorRole = "Doctor";
 
     public static async Task EnsureAsync(IServiceProvider services, IConfiguration config, ILogger logger)
     {
@@ -14,6 +15,11 @@ public static class AdminSetup
         if (!await roles.RoleExistsAsync(Role))
         {
             Check(await roles.CreateAsync(new IdentityRole(Role)));
+        }
+
+        if (!await roles.RoleExistsAsync(DoctorRole))
+        {
+            Check(await roles.CreateAsync(new IdentityRole(DoctorRole)));
         }
 
         var email = config["Admin:Email"];
