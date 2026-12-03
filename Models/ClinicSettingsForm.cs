@@ -10,16 +10,16 @@ public class ClinicSettingsForm : IValidatableObject
     [Display(Name = "Clinic name"), Required, StringLength(60)]
     public string Name { get; set; } = "";
 
-    [StringLength(120)]
+    [Display(Name = "Tagline"), StringLength(120)]
     public string? Tagline { get; set; }
 
-    [StringLength(30), RegularExpression(@"^[0-9+\-() ]*$", ErrorMessage = "Use only digits, spaces and + - ( )")]
+    [Display(Name = "Phone"), StringLength(30), RegularExpression(@"^[0-9+\-() ]*$", ErrorMessage = "Use only digits, spaces and + - ( )")]
     public string? Phone { get; set; }
 
     [Display(Name = "Contact email"), StringLength(100), EmailAddress]
     public string? ContactEmail { get; set; }
 
-    [StringLength(200)]
+    [Display(Name = "Address"), StringLength(200)]
     public string? Address { get; set; }
 
     [Display(Name = "Opening hours"), StringLength(100)]
@@ -29,6 +29,7 @@ public class ClinicSettingsForm : IValidatableObject
     public string BrandColor { get; set; } = "#0d6efd";
 
     // A new logo. Leave empty to keep the current one.
+    [Display(Name = "Logo")]
     public IFormFile? Logo { get; set; }
     public bool RemoveLogo { get; set; }
 

@@ -2,7 +2,7 @@
 @model ClinicBook.Areas.Identity.Pages.Account.Manage.IndexModel
 @using ClinicBook.Models
 @{
-    ViewData["Title"] = "My details";
+    ViewData["Title"] = T["My details"];
 }
 
 <partial name="_StatusMessage" for="StatusMessage" />
@@ -11,7 +11,7 @@
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
     <section class="profile-card">
-        <h2 class="h6 text-uppercase text-secondary mb-3">Personal details</h2>
+        <h2 class="h6 text-uppercase text-secondary mb-3">@T["Personal details"]</h2>
         <div class="row g-3">
             <div class="col-md-6">
                 <label asp-for="Input.FullName" class="form-label"></label>
@@ -30,8 +30,9 @@
             </div>
             <div class="col-md-4">
                 <label asp-for="Input.Gender" class="form-label"></label>
-                <select asp-for="Input.Gender" class="form-select" asp-items="Html.GetEnumSelectList<Gender>()">
-                    <option value="">Not stated</option>
+                <select asp-for="Input.Gender" class="form-select"
+                        asp-items="@(Enum.GetValues<Gender>().Select(g => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(T[g.ToString()].Value, ((int)g).ToString())))">
+                    <option value="">@T["Not stated"]</option>
                 </select>
                 <span asp-validation-for="Input.Gender" class="text-danger"></span>
             </div>
@@ -39,7 +40,7 @@
                 <label asp-for="Input.BloodGroup" class="form-label"></label>
                 <select asp-for="Input.BloodGroup" class="form-select"
                         asp-items="@(PatientProfile.BloodGroups.Select(b => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(b, b)))">
-                    <option value="">Not known</option>
+                    <option value="">@T["Not known"]</option>
                 </select>
                 <span asp-validation-for="Input.BloodGroup" class="text-danger"></span>
             </div>
@@ -47,7 +48,7 @@
     </section>
 
     <section class="profile-card">
-        <h2 class="h6 text-uppercase text-secondary mb-3">Address</h2>
+        <h2 class="h6 text-uppercase text-secondary mb-3">@T["Address"]</h2>
         <div class="row g-3">
             <div class="col-md-8">
                 <label asp-for="Input.Address" class="form-label"></label>
@@ -63,8 +64,8 @@
     </section>
 
     <section class="profile-card">
-        <h2 class="h6 text-uppercase text-secondary mb-1">Emergency contact</h2>
-        <p class="small text-secondary mb-3">Someone the clinic can call if it cannot reach you.</p>
+        <h2 class="h6 text-uppercase text-secondary mb-1">@T["Emergency contact"]</h2>
+        <p class="small text-secondary mb-3">@T["Someone the clinic can call if it cannot reach you."]</p>
         <div class="row g-3">
             <div class="col-md-6">
                 <label asp-for="Input.EmergencyContactName" class="form-label"></label>
@@ -80,19 +81,19 @@
     </section>
 
     <section class="profile-card">
-        <h2 class="h6 text-uppercase text-secondary mb-1">Medical information</h2>
-        <p class="small text-secondary mb-3">Helps your doctor. Only you and the clinic staff can see this.</p>
+        <h2 class="h6 text-uppercase text-secondary mb-1">@T["Medical information"]</h2>
+        <p class="small text-secondary mb-3">@T["Helps your doctor. Only you and the clinic staff can see this."]</p>
         <div class="mb-3">
             <label asp-for="Input.Allergies" class="form-label"></label>
-            <textarea asp-for="Input.Allergies" class="form-control" rows="2" placeholder="For example: penicillin, peanuts"></textarea>
+            <textarea asp-for="Input.Allergies" class="form-control" rows="2" placeholder="@T["For example: penicillin, peanuts"]"></textarea>
             <span asp-validation-for="Input.Allergies" class="text-danger"></span>
         </div>
         <div>
             <label asp-for="Input.MedicalNotes" class="form-label"></label>
-            <textarea asp-for="Input.MedicalNotes" class="form-control" rows="3" placeholder="Long-term conditions, medicines you take"></textarea>
+            <textarea asp-for="Input.MedicalNotes" class="form-control" rows="3" placeholder="@T["Long-term conditions, medicines you take"]"></textarea>
             <span asp-validation-for="Input.MedicalNotes" class="text-danger"></span>
         </div>
     </section>
 
-    <button id="save-profile" type="submit" class="btn btn-primary btn-lg">Save my details</button>
+    <button id="save-profile" type="submit" class="btn btn-primary btn-lg">@T["Save my details"]</button>
 </form>

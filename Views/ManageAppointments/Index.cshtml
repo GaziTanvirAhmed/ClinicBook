@@ -1,6 +1,6 @@
 @model AppointmentListViewModel
 @{
-    ViewData["Title"] = "All appointments";
+    ViewData["Title"] = T["All appointments"].Value;
     var f = Model.Filter;
     var inv = System.Globalization.CultureInfo.InvariantCulture;
 
@@ -23,8 +23,8 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Appointments</h1>
-    <a asp-action="Export" asp-all-route-data="Route()" class="btn btn-outline-primary">Download CSV</a>
+    <h1 class="h3 mb-0">@T["Appointments"]</h1>
+    <a asp-action="Export" asp-all-route-data="Route()" class="btn btn-outline-primary">@T["Download CSV"]</a>
 </div>
 
 <partial name="_Messages" />
@@ -32,61 +32,61 @@
 <form method="get" class="panel mb-3">
     <div class="row g-2 align-items-end">
         <div class="col-md-4">
-            <label for="Search" class="form-label">Search</label>
-            <input id="Search" name="Search" value="@f.Search" class="form-control" maxlength="100" placeholder="Name, mobile, doctor or email" />
+            <label for="Search" class="form-label">@T["Search"]</label>
+            <input id="Search" name="Search" value="@f.Search" class="form-control" maxlength="100" placeholder="@T["Name, mobile, doctor or email"]" />
         </div>
         <div class="col-6 col-md-2">
-            <label for="Status" class="form-label">Status</label>
+            <label for="Status" class="form-label">@T["Status"]</label>
             <select id="Status" name="Status" class="form-select">
-                <option value="">All</option>
+                <option value="">@T["All"]</option>
                 @foreach (var status in Enum.GetValues<AppointmentStatus>())
                 {
-                    <option value="@status" selected="@(f.Status == status)">@status</option>
+                    <option value="@status" selected="@(f.Status == status)">@T[status.ToString()]</option>
                 }
             </select>
         </div>
         <div class="col-6 col-md-2">
-            <label for="DoctorId" class="form-label">Doctor</label>
+            <label for="DoctorId" class="form-label">@T["Doctor"]</label>
             <select id="DoctorId" name="DoctorId" class="form-select">
-                <option value="">All</option>
+                <option value="">@T["All"]</option>
                 @foreach (var doctor in Model.Doctors)
                 {
-                    <option value="@doctor.Id" selected="@(f.DoctorId == doctor.Id)">@doctor.Name</option>
+                    <option value="@doctor.Id" selected="@(f.DoctorId == doctor.Id)">@T[doctor.Name]</option>
                 }
             </select>
         </div>
         <div class="col-6 col-md-2">
-            <label for="From" class="form-label">From</label>
+            <label for="From" class="form-label">@T["From"]</label>
             <input id="From" name="From" type="date" value="@((f.From ?? DateTime.Today).ToString("yyyy-MM-dd", inv))" class="form-control" />
         </div>
         <div class="col-6 col-md-2">
-            <label for="To" class="form-label">To</label>
+            <label for="To" class="form-label">@T["To"]</label>
             <input id="To" name="To" type="date" value="@(f.To?.ToString("yyyy-MM-dd", inv))" class="form-control" />
         </div>
     </div>
     <div class="mt-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Filter</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        <button type="submit" class="btn btn-primary">@T["Filter"]</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">@T["Reset"]</a>
     </div>
 </form>
 
 @if (Model.Total == 0)
 {
-    <div class="alert alert-info">No appointments match. Try a different search or an earlier "From" date.</div>
+    <div class="alert alert-info">@T["No appointments match. Try a different search or an earlier \"From\" date."]</div>
 }
 else
 {
-    <div class="text-secondary small mb-2">Showing @firstShown-@lastShown of @Model.Total</div>
+    <div class="text-secondary small mb-2">@T["Showing {0}-{1} of {2}", firstShown, lastShown, Model.Total]</div>
     <div class="table-responsive">
         <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>Time</th>
-                    <th>Doctor</th>
-                    <th>Patient</th>
-                    <th>Mobile</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
+                    <th>@T["Time"]</th>
+                    <th>@T["Doctor"]</th>
+                    <th>@T["Patient"]</th>
+                    <th>@T["Mobile"]</th>
+                    <th>@T["Status"]</th>
+                    <th class="text-end">@T["Actions"]</th>
                 </tr>
             </thead>
             <tbody>
@@ -94,7 +94,7 @@ else
                 {
                     <tr>
                         <td>@appointment.TimeSlot!.StartsAt.ForDisplay()</td>
-                        <td>@appointment.TimeSlot.Doctor!.Name</td>
+                        <td>@T[appointment.TimeSlot.Doctor!.Name]</td>
                         <td>@appointment.PatientName</td>
                         <td>@appointment.Phone</td>
                         <td><partial name="_StatusBadge" model="appointment.Status" /></td>
@@ -103,15 +103,15 @@ else
                             {
                                 <form asp-action="Confirm" asp-route-id="@appointment.Id" method="post" class="d-inline">
                                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                    <button type="submit" class="btn btn-sm btn-success">Confirm</button>
+                                    <button type="submit" class="btn btn-sm btn-success">@T["Confirm"]</button>
                                 </form>
                             }
                             @if (appointment.Status != AppointmentStatus.Cancelled)
                             {
                                 <form asp-action="Cancel" asp-route-id="@appointment.Id" method="post" class="d-inline"
-                                      onsubmit="return confirm('Cancel this appointment?')">
+                                      data-confirm="@T["Cancel this appointment?"]">
                                     <input type="hidden" name="returnUrl" value="@returnUrl" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">@T["Cancel"]</button>
                                 </form>
                             }
                         </td>
@@ -123,14 +123,14 @@ else
 
     @if (Model.Pages > 1)
     {
-        <nav aria-label="Pages">
+        <nav aria-label="@T["Pages"]">
             <ul class="pagination">
                 <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
-                    <a class="page-link" asp-action="Index" asp-all-route-data="Route(Model.Page - 1)">Previous</a>
+                    <a class="page-link" asp-action="Index" asp-all-route-data="Route(Model.Page - 1)">@T["Previous"]</a>
                 </li>
-                <li class="page-item disabled"><span class="page-link">Page @Model.Page of @Model.Pages</span></li>
+                <li class="page-item disabled"><span class="page-link">@T["Page {0} of {1}", Model.Page, Model.Pages]</span></li>
                 <li class="page-item @(Model.Page == Model.Pages ? "disabled" : "")">
-                    <a class="page-link" asp-action="Index" asp-all-route-data="Route(Model.Page + 1)">Next</a>
+                    <a class="page-link" asp-action="Index" asp-all-route-data="Route(Model.Page + 1)">@T["Next"]</a>
                 </li>
             </ul>
         </nav>

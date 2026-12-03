@@ -15,14 +15,14 @@
 <div class="profile-header mb-4">
     <div class="profile-avatar" aria-hidden="true">@PatientProfile.Initials(profile?.FullName, user?.Email)</div>
     <div class="flex-grow-1">
-        <h1 class="h4 mb-0">@(string.IsNullOrWhiteSpace(profile?.FullName) ? "My account" : profile!.FullName)</h1>
+        <h1 class="h4 mb-0">@(string.IsNullOrWhiteSpace(profile?.FullName) ? T["My account"].Value : profile!.FullName)</h1>
         <div class="text-secondary">@user?.Email</div>
     </div>
-    <div class="profile-meter" title="How much of your profile is filled in">
+    <div class="profile-meter" title="@T["How much of your profile is filled in"]">
         <div class="d-flex justify-content-between small mb-1">
-            <span>Profile complete</span><strong>@completeness%</strong>
+            <span>@T["Profile complete"]</span><strong>@Lang.Num(completeness)%</strong>
         </div>
-        <div class="progress" role="progressbar" aria-valuenow="@completeness" aria-valuemin="0" aria-valuemax="100" aria-label="Profile complete">
+        <div class="progress" role="progressbar" aria-valuenow="@completeness" aria-valuemin="0" aria-valuemax="100" aria-label="@T["Profile complete"]">
             <div class="progress-bar" style="width:@completeness%"></div>
         </div>
     </div>
@@ -30,11 +30,11 @@
 
 <div class="row g-4 mb-5">
     <div class="col-lg-3">
-        <nav class="list-group profile-nav" aria-label="Account sections">
-            <a class="list-group-item list-group-item-action @Active("index")" asp-page="./Index">My details</a>
-            <a class="list-group-item list-group-item-action @Active("email")" asp-page="./Email">Email address</a>
-            <a class="list-group-item list-group-item-action @Active("changepassword")" asp-page="./ChangePassword">Password</a>
-            <a class="list-group-item list-group-item-action @Active("personaldata", "deletepersonaldata")" asp-page="./PersonalData">My data and privacy</a>
+        <nav class="list-group profile-nav" aria-label="@T["Account sections"]">
+            <a class="list-group-item list-group-item-action @Active("index")" asp-page="./Index">@T["My details"]</a>
+            <a class="list-group-item list-group-item-action @Active("email")" asp-page="./Email">@T["Email address"]</a>
+            <a class="list-group-item list-group-item-action @Active("changepassword")" asp-page="./ChangePassword">@T["Password"]</a>
+            <a class="list-group-item list-group-item-action @Active("personaldata", "deletepersonaldata")" asp-page="./PersonalData">@T["My data and privacy"]</a>
         </nav>
     </div>
     <div class="col-lg-9">

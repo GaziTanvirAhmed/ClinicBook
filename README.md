@@ -115,12 +115,24 @@ dotnet user-secrets set "Email:FromAddress" "clinic@example.com"
 - Reminders are sent by a background service for confirmed appointments in the next 24 hours. `Reminders:HoursBefore` and `Reminders:CheckEverySeconds` change that.
 - If the mail server is down, booking still works. The error is written to the log.
 
+## Bangla and English
+
+The whole site, including the admin screens and the emails, works in Bangla and English. A visitor switches with the button in the menu. The choice is kept in a cookie for a year.
+
+- English is the default. To make Bangla the default, set `Localization:DefaultLanguage` to `bn`. The browser's own language list is ignored on purpose.
+- Dates, times and numbers follow the language (for example `শনিবার, ৫ ডিসেম্বর ২০২৬, বিকাল ৫:০০`).
+- An email is written in the language the patient used when booking, even when the admin confirms from an English screen.
+- All Bangla words are in `Localization/BanglaText.cs` (patient screens) and `Localization/BanglaText.Admin.cs` (admin screens). The English text is the key. A text that is missing there simply shows in English.
+- Names the clinic types in (doctor names, specialties, clinic details) are shown as typed. The demo doctors are translated.
+- The page uses fonts already on the device (Nirmala UI, Noto Sans Bengali and so on). No font file is bundled.
+- The CSV download keeps English column names, so it opens the same way in any spreadsheet.
+
 ## Limitations
 
 This is a learning and portfolio project. Before real use it would need:
 
 - SMS reminders (email reminders exist)
 - A limit on how many times one account can book
-- Bangla language (the site is in English only)
+- Emails the Identity library sends itself (changing the email address, sending the confirmation again) are English only
 - Time zone handling (times use the server's local time)
 - Automated tests

@@ -1,15 +1,17 @@
 using ClinicBook.Data;
+using ClinicBook.Localization;
 using ClinicBook.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Controllers;
 
 [Authorize(Roles = AdminSetup.Role)]
 [AutoValidateAntiforgeryToken]
-public class ManageSlotsController(ApplicationDbContext db) : Controller
+public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<SharedResource> t) : Controller
 {
     private const int SqliteUniqueError = 2067;
 
@@ -28,7 +30,7 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
         const string field = "NewSlot.StartsAt";
         if (newSlot.StartsAt <= DateTime.Now)
         {
-            ModelState.AddModelError(field, "Choose a time in the future.");
+            ModelState.AddModelError(field, t["Choose a time in the future."].Value);
         }
 
         if (ModelState.IsValid)
@@ -37,13 +39,13 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
             try
             {
                 await db.SaveChangesAsync();
-                TempData["Message"] = "Time slot added.";
+                TempData["Message"] = t["Time slot added."].Value;
                 return RedirectToAction(nameof(Index), new { doctorId });
             }
             catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueError })
             {
                 db.ChangeTracker.Clear();
-                ModelState.AddModelError(field, "This doctor already has that time slot.");
+                ModelState.AddModelError(field, t["This doctor already has that time slot."].Value);
             }
         }
 
@@ -59,7 +61,7 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
         var wanted = ModelState.IsValid ? schedule.BuildTimes(DateTime.Now) : [];
         if (ModelState.IsValid && wanted.Count > ScheduleForm.MaxNewTimes)
         {
-            ModelState.AddModelError("Schedule.Weeks", $"That makes {wanted.Count} times. Please make at most {ScheduleForm.MaxNewTimes} at once.");
+            ModelState.AddModelError("Schedule.Weeks", t["That makes {0} times. Please make at most {1} at once.", wanted.Count, ScheduleForm.MaxNewTimes].Value);
         }
 
         if (ModelState.IsValid)
@@ -76,8 +78,8 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
             if (fresh.Count == 0)
             {
                 ModelState.AddModelError("Schedule.Days", wanted.Count == 0
-                    ? "No future times fit this schedule."
-                    : "All of these times already exist, so nothing was added.");
+                    ? t["No future times fit this schedule."].Value
+                    : t["All of these times already exist, so nothing was added."].Value);
             }
             else
             {
@@ -85,14 +87,14 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
                 try
                 {
                     await db.SaveChangesAsync();
-                    TempData["Message"] = $"Added {fresh.Count} times." + (skipped > 0 ? $" {skipped} already existed and were skipped." : "");
+                    TempData["Message"] = t["Added {0} times.", fresh.Count].Value + (skipped > 0 ? " " + t["{0} already existed and were skipped.", skipped].Value : "");
                     return RedirectToAction(nameof(Index), new { doctorId });
                 }
                 catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueError })
                 {
                     // Someone added one of these times while we were working. Nothing was saved.
                     db.ChangeTracker.Clear();
-                    ModelState.AddModelError("Schedule.Days", "The times changed while saving. Nothing was added. Please try again.");
+                    ModelState.AddModelError("Schedule.Days", t["The times changed while saving. Nothing was added. Please try again."].Value);
                 }
             }
         }
@@ -108,13 +110,13 @@ public class ManageSlotsController(ApplicationDbContext db) : Controller
 
         if (slot.Appointments.Count > 0)
         {
-            TempData["Error"] = "This time has booking history, so it cannot be deleted.";
+            TempData["Error"] = t["This time has booking history, so it cannot be deleted."].Value;
         }
         else
         {
             db.TimeSlots.Remove(slot);
             await db.SaveChangesAsync();
-            TempData["Message"] = "Time slot deleted.";
+            TempData["Message"] = t["Time slot deleted."].Value;
         }
 
         return RedirectToAction(nameof(Index), new { doctorId = slot.DoctorId });

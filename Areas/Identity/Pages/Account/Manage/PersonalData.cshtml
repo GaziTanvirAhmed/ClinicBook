@@ -2,17 +2,17 @@
 @model PersonalDataModel
 @using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal
 @{
-    ViewData["Title"] = "My data and privacy";
+    ViewData["Title"] = T["My data and privacy"];
 }
 
 <section class="profile-card">
-    <h2 class="h6 text-uppercase text-secondary mb-3">My data and privacy</h2>
-    <p>Your details and appointments belong to you. You can take a copy of them, or close your account and remove them.</p>
+    <h2 class="h6 text-uppercase text-secondary mb-3">@T["My data and privacy"]</h2>
+    <p>@T["Your details and appointments belong to you. You can take a copy of them, or close your account and remove them."]</p>
 
     <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
         <form id="download-data" method="post" asp-page="./DownloadPersonalData">
-            <button class="btn btn-outline-primary" type="submit">Download my data</button>
+            <button class="btn btn-outline-primary" type="submit">@T["Download my data"]</button>
         </form>
-        <a id="delete" asp-page="DeletePersonalData" class="btn btn-outline-danger">Delete my account</a>
+        <a id="delete" asp-page="DeletePersonalData" class="btn btn-outline-danger">@T["Delete my account"]</a>
     </div>
 </section>

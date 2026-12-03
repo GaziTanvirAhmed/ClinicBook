@@ -1,15 +1,17 @@
 using ClinicBook.Data;
+using ClinicBook.Localization;
 using ClinicBook.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Controllers;
 
 // The admin's page for the clinic's name, contact details, logo and colour.
 [Authorize(Roles = AdminSetup.Role)]
 [AutoValidateAntiforgeryToken]
-public class SettingsController(ApplicationDbContext db) : Controller
+public class SettingsController(ApplicationDbContext db, IStringLocalizer<SharedResource> t) : Controller
 {
     private const int MaxLogoBytes = 512 * 1024;
 
@@ -31,7 +33,7 @@ public class SettingsController(ApplicationDbContext db) : Controller
         {
             if (file.Length > MaxLogoBytes)
             {
-                ModelState.AddModelError(nameof(form.Logo), "The logo must be smaller than 512 KB.");
+                ModelState.AddModelError(nameof(form.Logo), t["The logo must be smaller than 512 KB."].Value);
             }
             else
             {
@@ -41,7 +43,7 @@ public class SettingsController(ApplicationDbContext db) : Controller
                 logoType = DetectImageType(logo);
                 if (logoType is null)
                 {
-                    ModelState.AddModelError(nameof(form.Logo), "The logo must be a PNG, JPG or WebP picture.");
+                    ModelState.AddModelError(nameof(form.Logo), t["The logo must be a PNG, JPG or WebP picture."].Value);
                 }
             }
         }
@@ -75,7 +77,7 @@ public class SettingsController(ApplicationDbContext db) : Controller
         }
 
         await db.SaveChangesAsync();
-        TempData["Message"] = "Settings saved.";
+        TempData["Message"] = t["Settings saved."].Value;
         return RedirectToAction(nameof(Index));
     }
 

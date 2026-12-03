@@ -1,16 +1,18 @@
 using System.Text;
 using ClinicBook.Data;
+using ClinicBook.Localization;
 using ClinicBook.Models;
 using ClinicBook.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Controllers;
 
 [Authorize(Roles = AdminSetup.Role)]
 [AutoValidateAntiforgeryToken]
-public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMailer mailer) : Controller
+public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t) : Controller
 {
     private const int PageSize = 25;
     private const int MaxExportRows = 5000;
@@ -146,11 +148,11 @@ public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMa
         if (changed == 1)
         {
             await mailer.SendAsync(id, to == AppointmentStatus.Confirmed ? AppointmentEmail.Confirmed : AppointmentEmail.CancelledByClinic);
-            TempData["Message"] = $"Appointment {to.ToString().ToLowerInvariant()}.";
+            TempData["Message"] = (to == AppointmentStatus.Confirmed ? t["Appointment confirmed."] : t["Appointment cancelled."]).Value;
         }
         else if (await db.Appointments.AnyAsync(a => a.Id == id))
         {
-            TempData["Error"] = "The status of this appointment has already changed.";
+            TempData["Error"] = t["The status of this appointment has already changed."].Value;
         }
         else
         {

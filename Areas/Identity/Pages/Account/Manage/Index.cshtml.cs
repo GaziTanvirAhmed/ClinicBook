@@ -1,16 +1,18 @@
 using ClinicBook.Data;
+using ClinicBook.Localization;
 using ClinicBook.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Areas.Identity.Pages.Account.Manage;
 
 // "My details": the patient's own profile.
 [Authorize]
-public class IndexModel(UserManager<IdentityUser> userManager, ApplicationDbContext db) : PageModel
+public class IndexModel(UserManager<IdentityUser> userManager, ApplicationDbContext db, IStringLocalizer<SharedResource> t) : PageModel
 {
     [TempData]
     public string? StatusMessage { get; set; }
@@ -35,7 +37,7 @@ public class IndexModel(UserManager<IdentityUser> userManager, ApplicationDbCont
         if (user is null) return NotFound($"Unable to load user with ID '{userManager.GetUserId(User)}'.");
 
         foreach (var (field, message) in Input.ExtraErrors(DateOnly.FromDateTime(DateTime.Today)))
-            ModelState.AddModelError($"Input.{field}", message);
+            ModelState.AddModelError($"Input.{field}", t[message]);
         if (!ModelState.IsValid) return Page();
 
         // The user id comes from the login, never from the form.

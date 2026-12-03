@@ -1,17 +1,17 @@
 @model BookingViewModel
 @{
-    ViewData["Title"] = "Book appointment";
+    ViewData["Title"] = T["Book appointment"];
 }
 
-<h1 class="h3 mb-3">Book appointment</h1>
+<h1 class="h3 mb-3">@T["Book appointment"]</h1>
 
 <div class="alert alert-light border col-lg-7">
-    <div class="fw-semibold">@Model.Slot!.Doctor!.Name (@Model.Slot.Doctor.Specialty)</div>
+    <div class="fw-semibold">@T[Model.Slot!.Doctor!.Name] (@T[Model.Slot.Doctor.Specialty])</div>
     <div>@Model.Slot.StartsAt.ForDisplay()</div>
-    <div>Fee: @Model.Slot.Doctor.Fee Tk</div>
+    <div>@T["Fee: Tk {0}", Model.Slot.Doctor.Fee]</div>
 </div>
 
-<p class="text-secondary col-lg-7">Filled in from <a asp-area="Identity" asp-page="/Account/Manage/Index">your profile</a>. Booking for someone else? Change the name and number.</p>
+<p class="text-secondary col-lg-7">@T["Filled in from"] <a asp-area="Identity" asp-page="/Account/Manage/Index">@T["your profile"]</a>. @T["Booking for someone else? Change the name and number."]</p>
 
 <form asp-action="Book" method="post" class="col-lg-7">
     <input type="hidden" asp-for="SlotId" />
@@ -25,8 +25,8 @@
         <input asp-for="Phone" class="form-control" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX" />
         <span asp-validation-for="Phone" class="text-danger"></span>
     </div>
-    <button type="submit" class="btn btn-primary">Request appointment</button>
-    <a asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Slot.DoctorId" class="btn btn-outline-secondary">Back</a>
+    <button type="submit" class="btn btn-primary">@T["Request appointment"]</button>
+    <a asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Slot.DoctorId" class="btn btn-outline-secondary">@T["Back"]</a>
 </form>
 
 @section Scripts {

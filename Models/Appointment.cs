@@ -26,6 +26,9 @@ public class Appointment
     public string PatientName { get; set; } = "";
     public string Phone { get; set; } = "";
 
+    // The language the patient used when booking (en or bn). Emails are written in it.
+    public string Language { get; set; } = "en";
+
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
 
     // When the reminder email was sent. Empty means not sent yet.

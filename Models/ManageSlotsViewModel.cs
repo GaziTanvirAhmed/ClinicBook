@@ -27,7 +27,7 @@ public class ScheduleForm : IValidatableObject
     [Display(Name = "Start from"), Required]
     public DateTime? FromDate { get; set; } = DateTime.Today;
 
-    [Range(1, 8)]
+    [Display(Name = "For how many weeks"), Range(1, 8)]
     public int Weeks { get; set; } = 4;
 
     [Display(Name = "First visit"), Required]

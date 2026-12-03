@@ -1,0 +1,24 @@
+@page
+@model LogoutModel
+@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal
+@inject SignInManager<IdentityUser> SignInManager
+@{
+    ViewData["Title"] = T["Log out"];
+}
+
+<div class="auth-shell my-4 mx-auto" style="max-width:36rem">
+    <div class="auth-form">
+        <h1 class="h3 mb-3">@T["Log out"]</h1>
+        @if (SignInManager.IsSignedIn(User))
+        {
+            <form id="logout-form" method="post">
+                <button type="submit" class="btn btn-primary">@T["Click here to log out"]</button>
+            </form>
+        }
+        else
+        {
+            <p>@T["You have successfully logged out."]</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">@T["Back to the home page"]</a>
+        }
+    </div>
+</div>

@@ -1,31 +1,31 @@
 @model HomeViewModel
 @inject ClinicBook.Services.ClinicProfile Clinic
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = T["Home"];
     var clinic = await Clinic.GetAsync();
 }
 
 <section class="hero rounded-4 px-4 px-md-5 py-5 mb-5">
     <div class="row align-items-center g-4">
         <div class="col-lg-6">
-            <span class="badge hero-badge rounded-pill mb-3">@(clinic.Tagline != "" ? clinic.Tagline : clinic.Name)</span>
-            <h1 class="hero-title">Book your doctor visit in a few clicks</h1>
-            <p class="lead text-secondary mb-4">Find the right doctor, check visiting hours and fees, and pick a free time. No phone calls and no waiting in line to book.</p>
+            <span class="badge hero-badge rounded-pill mb-3">@(clinic.Tagline != "" ? T[clinic.Tagline].Value : clinic.Name)</span>
+            <h1 class="hero-title">@T["Book your doctor visit in a few clicks"]</h1>
+            <p class="lead text-secondary mb-4">@T["Find the right doctor, check visiting hours and fees, and pick a free time. No phone calls and no waiting in line to book."]</p>
             <div class="d-flex flex-wrap gap-2">
-                <a asp-controller="Doctors" asp-action="Index" class="btn btn-primary btn-lg px-4">Find a doctor</a>
+                <a asp-controller="Doctors" asp-action="Index" class="btn btn-primary btn-lg px-4">@T["Find a doctor"]</a>
                 @if (User.Identity?.IsAuthenticated != true)
                 {
-                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary btn-lg px-4">Create an account</a>
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-outline-primary btn-lg px-4">@T["Create an account"]</a>
                 }
                 else
                 {
-                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">My appointments</a>
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-primary btn-lg px-4">@T["My appointments"]</a>
                 }
             </div>
             <ul class="list-unstyled hero-checks mt-4 mb-0">
-                <li>See free times before you book</li>
-                <li>Cancel from your account when plans change</li>
-                <li>One time can only be booked by one patient</li>
+                <li>@T["See free times before you book"]</li>
+                <li>@T["Cancel from your account when plans change"]</li>
+                <li>@T["One time can only be booked by one patient"]</li>
             </ul>
         </div>
         <div class="col-lg-6 text-center">
@@ -37,35 +37,35 @@
 <section class="stats row g-3 mb-5 text-center">
     <div class="col-12 col-md-4">
         <div class="stat-card h-100">
-            <div class="stat-number">@Model.DoctorCount</div>
-            <div class="text-secondary">Doctors</div>
+            <div class="stat-number">@Lang.Num(Model.DoctorCount)</div>
+            <div class="text-secondary">@T["Doctors"]</div>
         </div>
     </div>
     <div class="col-12 col-md-4">
         <div class="stat-card h-100">
-            <div class="stat-number">@Model.SpecialtyCount</div>
-            <div class="text-secondary">Specialties</div>
+            <div class="stat-number">@Lang.Num(Model.SpecialtyCount)</div>
+            <div class="text-secondary">@T["Specialties"]</div>
         </div>
     </div>
     <div class="col-12 col-md-4">
         <div class="stat-card h-100">
-            <div class="stat-number">@Model.FreeTimeCount</div>
-            <div class="text-secondary">Free times to book</div>
+            <div class="stat-number">@Lang.Num(Model.FreeTimeCount)</div>
+            <div class="text-secondary">@T["Free times to book"]</div>
         </div>
     </div>
 </section>
 
 <section class="mb-5">
-    <h2 class="section-title text-center">How it works</h2>
-    <p class="text-center text-secondary mb-4">Three simple steps</p>
+    <h2 class="section-title text-center">@T["How it works"]</h2>
+    <p class="text-center text-secondary mb-4">@T["Three simple steps"]</p>
     <div class="row g-4">
         <div class="col-md-4">
             <div class="step-card h-100">
                 <div class="step-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
                 </div>
-                <h3 class="h5">1. Choose a doctor</h3>
-                <p class="text-secondary mb-0">Search by name or filter by specialty. See visiting hours and the consultation fee.</p>
+                <h3 class="h5">@T["1. Choose a doctor"]</h3>
+                <p class="text-secondary mb-0">@T["Search by name or filter by specialty. See visiting hours and the consultation fee."]</p>
             </div>
         </div>
         <div class="col-md-4">
@@ -73,8 +73,8 @@
                 <div class="step-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
                 </div>
-                <h3 class="h5">2. Pick a free time</h3>
-                <p class="text-secondary mb-0">Free times are grouped by day. A time that is taken disappears from the list.</p>
+                <h3 class="h5">@T["2. Pick a free time"]</h3>
+                <p class="text-secondary mb-0">@T["Free times are grouped by day. A time that is taken disappears from the list."]</p>
             </div>
         </div>
         <div class="col-md-4">
@@ -82,8 +82,8 @@
                 <div class="step-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l3 3 5-6"/></svg>
                 </div>
-                <h3 class="h5">3. Get it confirmed</h3>
-                <p class="text-secondary mb-0">Send your name and mobile number. The clinic confirms your request, and you can follow it in your account.</p>
+                <h3 class="h5">@T["3. Get it confirmed"]</h3>
+                <p class="text-secondary mb-0">@T["Send your name and mobile number. The clinic confirms your request, and you can follow it in your account."]</p>
             </div>
         </div>
     </div>
@@ -93,23 +93,24 @@
 {
     <section class="mb-5">
         <div class="d-flex justify-content-between align-items-end mb-3">
-            <h2 class="section-title mb-0">Our doctors</h2>
-            <a asp-controller="Doctors" asp-action="Index">See all doctors &rarr;</a>
+            <h2 class="section-title mb-0">@T["Our doctors"]</h2>
+            <a asp-controller="Doctors" asp-action="Index">@T["See all doctors"] &rarr;</a>
         </div>
         <div class="row g-4">
             @foreach (var doctor in Model.FeaturedDoctors)
             {
-                var initials = string.Concat(doctor.Name
-                    .Replace("Dr.", "", StringComparison.OrdinalIgnoreCase)
+                var name = T[doctor.Name].Value;
+                var initials = string.Concat(name
+                    .Replace("Dr.", "", StringComparison.OrdinalIgnoreCase).Replace("ডা.", "")
                     .Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
                 <div class="col-md-4">
                     <div class="doctor-card h-100">
                         <div class="avatar" aria-hidden="true">@initials</div>
-                        <h3 class="h5 mb-1">@doctor.Name</h3>
-                        <div class="text-primary fw-semibold mb-2">@doctor.Specialty</div>
-                        <div class="small text-secondary">@doctor.VisitingHours</div>
-                        <div class="small text-secondary mb-3">Fee: Tk @doctor.Fee</div>
-                        <a asp-controller="Doctors" asp-action="Details" asp-route-id="@doctor.Id" class="btn btn-outline-primary btn-sm">See free times</a>
+                        <h3 class="h5 mb-1">@name</h3>
+                        <div class="text-primary fw-semibold mb-2">@T[doctor.Specialty]</div>
+                        <div class="small text-secondary">@Lang.Digits(T[doctor.VisitingHours].Value)</div>
+                        <div class="small text-secondary mb-3">@T["Fee: Tk {0}", doctor.Fee]</div>
+                        <a asp-controller="Doctors" asp-action="Details" asp-route-id="@doctor.Id" class="btn btn-outline-primary btn-sm">@T["See free times"]</a>
                     </div>
                 </div>
             }
@@ -120,11 +121,11 @@
 @if (Model.Specialties.Count > 0)
 {
     <section class="mb-5 text-center">
-        <h2 class="section-title">Specialties</h2>
+        <h2 class="section-title">@T["Specialties"]</h2>
         <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
             @foreach (var specialty in Model.Specialties)
             {
-                <a asp-controller="Doctors" asp-action="Index" asp-route-specialty="@specialty" class="chip">@specialty</a>
+                <a asp-controller="Doctors" asp-action="Index" asp-route-specialty="@specialty" class="chip">@T[specialty]</a>
             }
         </div>
     </section>
@@ -133,35 +134,35 @@
 @if (clinic.HasContactDetails)
 {
     <section class="mb-5">
-        <h2 class="section-title text-center mb-4">Visit @clinic.Name</h2>
+        <h2 class="section-title text-center mb-4">@T["Visit {0}", clinic.Name]</h2>
         <div class="row g-3 justify-content-center">
             @if (clinic.Phone != "")
             {
-                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Phone</div><div class="fw-semibold">@clinic.Phone</div></div></div>
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">@T["Phone"]</div><div class="fw-semibold">@clinic.Phone</div></div></div>
             }
             @if (clinic.Address != "")
             {
-                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Address</div><div class="fw-semibold">@clinic.Address</div></div></div>
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">@T["Address"]</div><div class="fw-semibold">@clinic.Address</div></div></div>
             }
             @if (clinic.OpeningHours != "")
             {
-                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Opening hours</div><div class="fw-semibold">@clinic.OpeningHours</div></div></div>
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">@T["Opening hours"]</div><div class="fw-semibold">@clinic.OpeningHours</div></div></div>
             }
             @if (clinic.ContactEmail != "")
             {
-                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">Email</div><div class="fw-semibold">@clinic.ContactEmail</div></div></div>
+                <div class="col-md-3"><div class="stat-card h-100 text-center"><div class="text-secondary small">@T["Email"]</div><div class="fw-semibold">@clinic.ContactEmail</div></div></div>
             }
         </div>
     </section>
 }
 
 <section class="cta rounded-4 text-center text-white px-4 py-5 mb-4">
-    <h2 class="mb-2">Ready to book?</h2>
-    <p class="mb-4 opacity-75">It takes about a minute.</p>
-    <a asp-controller="Doctors" asp-action="Index" class="btn btn-light btn-lg px-4">See our doctors</a>
+    <h2 class="mb-2">@T["Ready to book?"]</h2>
+    <p class="mb-4 opacity-75">@T["It takes about a minute."]</p>
+    <a asp-controller="Doctors" asp-action="Index" class="btn btn-light btn-lg px-4">@T["See our doctors"]</a>
 </section>
 
 @if (clinic.IsDefault)
 {
-    <p class="small text-muted text-center">Demo project. All doctors and information are made up.</p>
+    <p class="small text-muted text-center">@T["Demo project. All doctors and information are made up."]</p>
 }

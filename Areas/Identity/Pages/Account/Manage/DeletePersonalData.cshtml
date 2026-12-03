@@ -2,25 +2,25 @@
 @model DeletePersonalDataModel
 @using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal
 @{
-    ViewData["Title"] = "Delete my account";
+    ViewData["Title"] = T["Delete my account"];
 }
 
 <section class="profile-card">
-    <h2 class="h6 text-uppercase text-danger mb-3">Delete my account</h2>
+    <h2 class="h6 text-uppercase text-danger mb-3">@T["Delete my account"]</h2>
     <div class="alert alert-warning" role="alert">
-        This removes your login, your details and your appointment history. It cannot be undone.
+        @T["This removes your login, your details and your appointment history. It cannot be undone."]
     </div>
     <form id="delete-user" method="post" class="profile-narrow">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
         @if (Model.RequirePassword)
         {
             <div class="mb-3">
-                <label asp-for="Input.Password" class="form-label">Your password</label>
+                <label asp-for="Input.Password" class="form-label">@T["Your password"]</label>
                 <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
                 <span asp-validation-for="Input.Password" class="text-danger"></span>
             </div>
         }
-        <button class="btn btn-danger" type="submit">Delete my account for good</button>
-        <a asp-page="./PersonalData" class="btn btn-outline-secondary">Keep my account</a>
+        <button class="btn btn-danger" type="submit">@T["Delete my account for good"]</button>
+        <a asp-page="./PersonalData" class="btn btn-outline-secondary">@T["Keep my account"]</a>
     </form>
 </section>

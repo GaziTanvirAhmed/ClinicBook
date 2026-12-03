@@ -1,0 +1,14 @@
+@page
+@model AccessDeniedModel
+@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal
+@{
+    ViewData["Title"] = T["Access denied"];
+}
+
+<div class="auth-shell my-4 mx-auto" style="max-width:36rem">
+    <div class="auth-form">
+        <h1 class="h3 text-danger mb-3">@T["Access denied"]</h1>
+        <p>@T["You do not have access to this page."]</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">@T["Back to the home page"]</a>
+    </div>
+</div>

@@ -1,0 +1,23 @@
+@page
+@model RegisterConfirmationModel
+@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal
+@{
+    ViewData["Title"] = T["Check your email"];
+}
+
+<div class="auth-shell my-4 mx-auto" style="max-width:36rem">
+    <div class="auth-form">
+        <h1 class="h3 mb-3">@T["Check your email"]</h1>
+        @if (Model.DisplayConfirmAccountLink)
+        {
+            <p>
+                @T["This site has no email sender set up, so the confirmation link is shown here."]
+                <a id="confirm-link" href="@Model.EmailConfirmationUrl">@T["Click here to confirm your account"]</a>
+            </p>
+        }
+        else
+        {
+            <p>@T["We sent you an email. Open it and click the link to confirm your account."]</p>
+        }
+    </div>
+</div>

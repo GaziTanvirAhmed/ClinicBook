@@ -41,6 +41,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         {
             appointment.Property(a => a.PatientName).HasMaxLength(100);
             appointment.Property(a => a.Phone).HasMaxLength(11);
+            appointment.Property(a => a.Language).HasMaxLength(2).HasDefaultValue("en");
 
             // A slot with booking history cannot be deleted by accident.
             appointment.HasOne(a => a.TimeSlot)

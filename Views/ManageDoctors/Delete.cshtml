@@ -1,15 +1,15 @@
 @model Doctor
 @{
-    ViewData["Title"] = "Delete doctor";
+    ViewData["Title"] = T["Delete doctor"].Value;
 }
 
-<h1 class="h3 mb-3">Delete doctor</h1>
+<h1 class="h3 mb-3">@T["Delete doctor"]</h1>
 
 <div class="alert alert-warning">
-    Delete <strong>@Model.Name</strong> (@Model.Specialty)? This cannot be undone.
+    @T["Delete {0} ({1})? This cannot be undone.", T[Model.Name].Value, T[Model.Specialty].Value]
 </div>
 
 <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
-    <button type="submit" class="btn btn-danger">Yes, delete</button>
-    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    <button type="submit" class="btn btn-danger">@T["Yes, delete"]</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">@T["Cancel"]</a>
 </form>

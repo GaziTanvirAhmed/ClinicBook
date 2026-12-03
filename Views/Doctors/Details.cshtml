@@ -1,45 +1,44 @@
-@using System.Globalization
 @model DoctorDetailsViewModel
 @{
-    ViewData["Title"] = Model.Doctor.Name;
+    ViewData["Title"] = T[Model.Doctor.Name].Value;
 }
 
-<a asp-action="Index" class="d-inline-block mb-3">&larr; All doctors</a>
+<a asp-action="Index" class="d-inline-block mb-3">&larr; @T["All doctors"]</a>
 
 <partial name="_Messages" />
 
 <div class="card shadow-sm mb-4">
     <div class="card-body">
-        <h1 class="h3">@Model.Doctor.Name</h1>
-        <p><span class="badge text-bg-info">@Model.Doctor.Specialty</span></p>
-        <p>@Model.Doctor.About</p>
+        <h1 class="h3">@T[Model.Doctor.Name]</h1>
+        <p><span class="badge text-bg-info">@T[Model.Doctor.Specialty]</span></p>
+        <p>@(Model.Doctor.About is null ? "" : T[Model.Doctor.About].Value)</p>
         <dl class="row mb-0">
-            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Doctor.VisitingHours)</dt>
-            <dd class="col-sm-9">@Model.Doctor.VisitingHours</dd>
-            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Doctor.Fee)</dt>
-            <dd class="col-sm-9">@Model.Doctor.Fee</dd>
+            <dt class="col-sm-3">@T["Visiting hours"]</dt>
+            <dd class="col-sm-9">@Lang.Digits(T[Model.Doctor.VisitingHours].Value)</dd>
+            <dt class="col-sm-3">@T["Consultation fee"]</dt>
+            <dd class="col-sm-9">@T["{0} Tk", Model.Doctor.Fee]</dd>
         </dl>
     </div>
 </div>
 
-<h2 class="h5">Book an appointment</h2>
+<h2 class="h5">@T["Book an appointment"]</h2>
 
 @if (Model.FreeSlots.Count == 0)
 {
-    <div class="alert alert-info">No free times right now. Please check again later.</div>
+    <div class="alert alert-info">@T["No free times right now. Please check again later."]</div>
 }
 else
 {
-    <p class="text-muted">Choose a time. You will be asked to log in if you have not already.</p>
+    <p class="text-muted">@T["Choose a time. You will be asked to log in if you have not already."]</p>
     @foreach (var day in Model.FreeSlots.GroupBy(s => s.StartsAt.Date))
     {
         <div class="mb-3">
-            <div class="fw-semibold mb-1">@day.Key.ToString("dddd, d MMMM", CultureInfo.InvariantCulture)</div>
+            <div class="fw-semibold mb-1">@Lang.DayHeading(day.Key)</div>
             <div class="d-flex flex-wrap gap-2">
                 @foreach (var slot in day)
                 {
                     <a asp-controller="Appointments" asp-action="Book" asp-route-slotId="@slot.Id" class="btn btn-outline-primary btn-sm">
-                        @slot.StartsAt.ToString("h:mm tt", CultureInfo.InvariantCulture)
+                        @Lang.Time(slot.StartsAt)
                     </a>
                 }
             </div>

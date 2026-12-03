@@ -4,11 +4,11 @@
     <table class="table align-middle">
         <thead>
             <tr>
-                <th>Time</th>
-                <th>Doctor</th>
-                <th>Patient</th>
-                <th>Status</th>
-                <th class="text-end">Action</th>
+                <th>@T["Time"]</th>
+                <th>@T["Doctor"]</th>
+                <th>@T["Patient"]</th>
+                <th>@T["Status"]</th>
+                <th class="text-end">@T["Action"]</th>
             </tr>
         </thead>
         <tbody>
@@ -16,15 +16,15 @@
             {
                 <tr>
                     <td>@appointment.TimeSlot!.StartsAt.ForDisplay()</td>
-                    <td>@appointment.TimeSlot.Doctor!.Name</td>
+                    <td>@T[appointment.TimeSlot.Doctor!.Name]</td>
                     <td>@appointment.PatientName</td>
                     <td><partial name="_StatusBadge" model="appointment.Status" /></td>
                     <td class="text-end">
                         @if (appointment.Status != AppointmentStatus.Cancelled && appointment.TimeSlot.StartsAt > DateTime.Now)
                         {
                             <form asp-controller="Appointments" asp-action="Cancel" asp-route-id="@appointment.Id" method="post"
-                                  onsubmit="return confirm('Cancel this appointment?')">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                  data-confirm="@T["Cancel this appointment?"]">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@T["Cancel"]</button>
                             </form>
                         }
                     </td>

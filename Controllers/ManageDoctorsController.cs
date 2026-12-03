@@ -1,8 +1,10 @@
 using ClinicBook.Data;
+using ClinicBook.Localization;
 using ClinicBook.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Controllers;
 
@@ -10,7 +12,7 @@ namespace ClinicBook.Controllers;
 // server, so hiding the menu link is not what protects these pages.
 [Authorize(Roles = AdminSetup.Role)]
 [AutoValidateAntiforgeryToken]
-public class ManageDoctorsController(ApplicationDbContext db) : Controller
+public class ManageDoctorsController(ApplicationDbContext db, IStringLocalizer<SharedResource> t) : Controller
 {
     // Only these fields may be filled from the form (protects against over-posting).
     private const string FormFields = "Id,Name,Specialty,About,VisitingHours,Fee";
@@ -29,7 +31,7 @@ public class ManageDoctorsController(ApplicationDbContext db) : Controller
         db.Doctors.Add(doctor);
         await db.SaveChangesAsync();
 
-        TempData["Message"] = $"{doctor.Name} was added.";
+        TempData["Message"] = t["{0} was added.", t[doctor.Name].Value].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -51,7 +53,7 @@ public class ManageDoctorsController(ApplicationDbContext db) : Controller
         db.Doctors.Update(doctor);
         await db.SaveChangesAsync();
 
-        TempData["Message"] = $"{doctor.Name} was updated.";
+        TempData["Message"] = t["{0} was updated.", t[doctor.Name].Value].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -71,14 +73,14 @@ public class ManageDoctorsController(ApplicationDbContext db) : Controller
         // Deleting the doctor would also lose the patients' booking history.
         if (await db.Appointments.AnyAsync(a => a.TimeSlot!.DoctorId == id))
         {
-            TempData["Error"] = $"{doctor.Name} has appointments, so the doctor cannot be deleted.";
+            TempData["Error"] = t["{0} has appointments, so the doctor cannot be deleted.", t[doctor.Name].Value].Value;
             return RedirectToAction(nameof(Index));
         }
 
         db.Doctors.Remove(doctor);
         await db.SaveChangesAsync();
 
-        TempData["Message"] = $"{doctor.Name} was deleted.";
+        TempData["Message"] = t["{0} was deleted.", t[doctor.Name].Value].Value;
         return RedirectToAction(nameof(Index));
     }
 }

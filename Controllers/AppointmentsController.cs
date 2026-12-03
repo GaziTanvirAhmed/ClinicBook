@@ -1,18 +1,20 @@
 using System.Security.Claims;
 using ClinicBook.Data;
+using ClinicBook.Localization;
 using ClinicBook.Models;
 using ClinicBook.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Controllers;
 
 // The patient's side: book a slot, see my bookings, cancel my booking.
 [Authorize]
 [AutoValidateAntiforgeryToken]
-public class AppointmentsController(ApplicationDbContext db, AppointmentMailer mailer) : Controller
+public class AppointmentsController(ApplicationDbContext db, AppointmentMailer mailer, IStringLocalizer<SharedResource> t) : Controller
 {
     private const int SqliteUniqueError = 2067;
 
@@ -63,6 +65,7 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
             UserId = UserId, // from the login, never from the form
             PatientName = model.PatientName.Trim(),
             Phone = model.Phone,
+            Language = Lang.Current, // emails about this booking are in this language
         };
         db.Appointments.Add(appointment);
 
@@ -78,7 +81,7 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
         }
 
         await mailer.SendAsync(appointment.Id, AppointmentEmail.Requested);
-        TempData["Message"] = "Your appointment request was sent. The clinic will confirm it.";
+        TempData["Message"] = t["Your appointment request was sent. The clinic will confirm it."].Value;
         return RedirectToAction(nameof(Index));
     }
 
@@ -96,11 +99,11 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
         if (changed == 1)
         {
             await mailer.SendAsync(id, AppointmentEmail.CancelledByPatient);
-            TempData["Message"] = "Your appointment was cancelled.";
+            TempData["Message"] = t["Your appointment was cancelled."].Value;
         }
         else if (await db.Appointments.AnyAsync(a => a.Id == id && a.UserId == userId))
         {
-            TempData["Error"] = "This appointment can no longer be cancelled.";
+            TempData["Error"] = t["This appointment can no longer be cancelled."].Value;
         }
         else
         {
@@ -120,7 +123,7 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
 
     private RedirectToActionResult SlotTaken(TimeSlot slot)
     {
-        TempData["Error"] = "Sorry, that time is no longer available. Please choose another one.";
+        TempData["Error"] = t["Sorry, that time is no longer available. Please choose another one."].Value;
         return RedirectToAction("Details", "Doctors", new { id = slot.DoctorId });
     }
 }

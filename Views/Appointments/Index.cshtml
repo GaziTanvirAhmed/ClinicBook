@@ -1,6 +1,6 @@
 @model List<Appointment>
 @{
-    ViewData["Title"] = "My appointments";
+    ViewData["Title"] = T["My appointments"];
     var now = DateTime.Now;
     // Coming up: the nearest first. History: the newest first.
     var upcoming = Model.Where(a => a.Status != AppointmentStatus.Cancelled && a.TimeSlot!.StartsAt > now)
@@ -8,20 +8,20 @@
     var history = Model.Except(upcoming).OrderByDescending(a => a.TimeSlot!.StartsAt).ToList();
 }
 
-<h1 class="h3 mb-3">My appointments</h1>
+<h1 class="h3 mb-3">@T["My appointments"]</h1>
 
 <partial name="_Messages" />
 
 @if (Model.Count == 0)
 {
-    <div class="alert alert-info">You have no appointments yet. <a asp-controller="Doctors" asp-action="Index">Find a doctor</a>.</div>
+    <div class="alert alert-info">@T["You have no appointments yet."] <a asp-controller="Doctors" asp-action="Index">@T["Find a doctor"]</a>.</div>
 }
 else
 {
-    <h2 class="h5 mt-4">Coming up</h2>
+    <h2 class="h5 mt-4">@T["Coming up"]</h2>
     @if (upcoming.Count == 0)
     {
-        <div class="alert alert-light border">Nothing coming up. <a asp-controller="Doctors" asp-action="Index">Book a doctor</a>.</div>
+        <div class="alert alert-light border">@T["Nothing coming up."] <a asp-controller="Doctors" asp-action="Index">@T["Book a doctor"]</a>.</div>
     }
     else
     {
@@ -30,7 +30,7 @@ else
 
     @if (history.Count > 0)
     {
-        <h2 class="h5 mt-4">History</h2>
+        <h2 class="h5 mt-4">@T["History"]</h2>
         <partial name="_MyAppointmentsTable" model="history" />
     }
 }

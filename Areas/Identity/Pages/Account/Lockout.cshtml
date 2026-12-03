@@ -1,0 +1,13 @@
+@page
+@model LockoutModel
+@using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Internal
+@{
+    ViewData["Title"] = T["Locked out"];
+}
+
+<div class="auth-shell my-4 mx-auto" style="max-width:36rem">
+    <div class="auth-form">
+        <h1 class="h3 text-danger mb-3">@T["Locked out"]</h1>
+        <p>@T["This account has been locked out. Please try again later."]</p>
+    </div>
+</div>

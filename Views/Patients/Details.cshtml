@@ -1,42 +1,42 @@
 @model PatientDetailsViewModel
 @{
-    ViewData["Title"] = "Patient history";
+    ViewData["Title"] = T["Patient history"].Value;
 }
 
-<a asp-action="Index" class="d-inline-block mb-3">&larr; Patients</a>
+<a asp-action="Index" class="d-inline-block mb-3">&larr; @T["Patients"]</a>
 
 <h1 class="h3 mb-1">@(Model.Profile?.FullName ?? Model.Email)</h1>
-<p class="text-secondary">@Model.Email &middot; Names used in bookings: @string.Join(", ", Model.Names)</p>
+<p class="text-secondary">@Model.Email &middot; @T["Names used in bookings: {0}", string.Join(", ", Model.Names)]</p>
 
 @if (Model.Profile is { } p)
 {
     <section class="profile-card">
         <dl class="row mb-0">
-            <dt class="col-sm-3">Mobile</dt><dd class="col-sm-9">@p.Phone</dd>
-            <dt class="col-sm-3">Age</dt><dd class="col-sm-9">@(p.Age(DateOnly.FromDateTime(DateTime.Today)) is { } age ? $"{age} years" : "Not given")@(p.DateOfBirth is { } dob ? $" (born {dob:d MMM yyyy})" : "")</dd>
-            <dt class="col-sm-3">Gender</dt><dd class="col-sm-9">@(p.Gender?.ToString() ?? "Not stated")</dd>
-            <dt class="col-sm-3">Blood group</dt><dd class="col-sm-9">@(p.BloodGroup ?? "Not known")</dd>
-            <dt class="col-sm-3">Address</dt><dd class="col-sm-9">@(string.Join(", ", new[] { p.Address, p.City }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } addr ? addr : "Not given")</dd>
-            <dt class="col-sm-3">Emergency contact</dt><dd class="col-sm-9">@(string.IsNullOrWhiteSpace(p.EmergencyContactName) && string.IsNullOrWhiteSpace(p.EmergencyContactPhone) ? "Not given" : $"{p.EmergencyContactName} {p.EmergencyContactPhone}".Trim())</dd>
-            <dt class="col-sm-3">Allergies</dt><dd class="col-sm-9">@(p.Allergies ?? "None told")</dd>
-            <dt class="col-sm-3">Medical notes</dt><dd class="col-sm-9 mb-0" style="white-space:pre-line">@(p.MedicalNotes ?? "None told")</dd>
+            <dt class="col-sm-3">@T["Mobile"]</dt><dd class="col-sm-9">@p.Phone</dd>
+            <dt class="col-sm-3">@T["Age"]</dt><dd class="col-sm-9">@(p.Age(DateOnly.FromDateTime(DateTime.Today)) is { } age ? T["{0} years", age].Value : T["Not given"].Value)@(p.DateOfBirth is { } dob ? " (" + T["born {0}", Lang.Date(dob)].Value + ")" : "")</dd>
+            <dt class="col-sm-3">@T["Gender"]</dt><dd class="col-sm-9">@T[p.Gender?.ToString() ?? "Not stated"]</dd>
+            <dt class="col-sm-3">@T["Blood group"]</dt><dd class="col-sm-9">@(p.BloodGroup ?? T["Not known"].Value)</dd>
+            <dt class="col-sm-3">@T["Address"]</dt><dd class="col-sm-9">@(string.Join(", ", new[] { p.Address, p.City }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } addr ? addr : T["Not given"].Value)</dd>
+            <dt class="col-sm-3">@T["Emergency contact"]</dt><dd class="col-sm-9">@(string.IsNullOrWhiteSpace(p.EmergencyContactName) && string.IsNullOrWhiteSpace(p.EmergencyContactPhone) ? T["Not given"].Value : $"{p.EmergencyContactName} {p.EmergencyContactPhone}".Trim())</dd>
+            <dt class="col-sm-3">@T["Allergies"]</dt><dd class="col-sm-9">@(p.Allergies ?? T["None told"].Value)</dd>
+            <dt class="col-sm-3">@T["Medical notes"]</dt><dd class="col-sm-9 mb-0" style="white-space:pre-line">@(p.MedicalNotes ?? T["None told"].Value)</dd>
         </dl>
     </section>
 }
 else
 {
-    <p class="text-secondary">This patient has not filled in a profile yet.</p>
+    <p class="text-secondary">@T["This patient has not filled in a profile yet."]</p>
 }
 
 <div class="row g-3 mb-4">
     <div class="col-4">
-        <div class="stat-card h-100"><div class="stat-number">@Model.Upcoming</div><div class="text-secondary">Upcoming</div></div>
+        <div class="stat-card h-100"><div class="stat-number">@Lang.Num(Model.Upcoming)</div><div class="text-secondary">@T["Upcoming"]</div></div>
     </div>
     <div class="col-4">
-        <div class="stat-card h-100"><div class="stat-number">@Model.Visited</div><div class="text-secondary">Visited</div></div>
+        <div class="stat-card h-100"><div class="stat-number">@Lang.Num(Model.Visited)</div><div class="text-secondary">@T["Visited"]</div></div>
     </div>
     <div class="col-4">
-        <div class="stat-card h-100"><div class="stat-number">@Model.Cancelled</div><div class="text-secondary">Cancelled</div></div>
+        <div class="stat-card h-100"><div class="stat-number">@Lang.Num(Model.Cancelled)</div><div class="text-secondary">@T["Cancelled"]</div></div>
     </div>
 </div>
 
@@ -44,11 +44,11 @@ else
     <table class="table align-middle">
         <thead>
             <tr>
-                <th>Time</th>
-                <th>Doctor</th>
-                <th>Patient</th>
-                <th>Mobile</th>
-                <th>Status</th>
+                <th>@T["Time"]</th>
+                <th>@T["Doctor"]</th>
+                <th>@T["Patient"]</th>
+                <th>@T["Mobile"]</th>
+                <th>@T["Status"]</th>
             </tr>
         </thead>
         <tbody>
@@ -56,7 +56,7 @@ else
             {
                 <tr>
                     <td>@appointment.TimeSlot!.StartsAt.ForDisplay()</td>
-                    <td>@appointment.TimeSlot.Doctor!.Name <span class="text-secondary">(@appointment.TimeSlot.Doctor.Specialty)</span></td>
+                    <td>@T[appointment.TimeSlot.Doctor!.Name] <span class="text-secondary">(@T[appointment.TimeSlot.Doctor.Specialty])</span></td>
                     <td>@appointment.PatientName</td>
                     <td>@appointment.Phone</td>
                     <td><partial name="_StatusBadge" model="appointment.Status" /></td>

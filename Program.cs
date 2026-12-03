@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using ClinicBook.Data;
 using ClinicBook.Services;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using ClinicBook.Localization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,8 +18,11 @@ builder.Services.Configure<EmailOptions>(builder.Configuration.GetSection("Email
 var requireConfirmed = builder.Configuration.GetValue<bool>("Email:RequireConfirmedAccount");
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = requireConfirmed)
     .AddRoles<IdentityRole>()
+    .AddErrorDescriber<LocalizedIdentityErrors>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+
+// English and Bangla: see the Localization folder.
+builder.Services.AddControllersWithViews().AddBangla();
 
 // These come after AddDefaultIdentity, so our sender replaces the do-nothing one.
 builder.Services.AddTransient<SmtpEmailSender>();
@@ -39,6 +43,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseBangla();
 
 // Authentication finds out who you are; authorization decides what you may open.
 app.UseAuthentication();

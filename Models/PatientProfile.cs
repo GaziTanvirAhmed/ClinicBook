@@ -84,15 +84,16 @@ public class PatientProfileForm
     [Display(Name = "Date of birth")]
     public DateOnly? DateOfBirth { get; set; }
 
+    [Display(Name = "Gender")]
     public Gender? Gender { get; set; }
 
     [Display(Name = "Blood group")]
     public string? BloodGroup { get; set; }
 
-    [StringLength(200)]
+    [Display(Name = "Address"), StringLength(200)]
     public string? Address { get; set; }
 
-    [StringLength(60)]
+    [Display(Name = "City"), StringLength(60)]
     public string? City { get; set; }
 
     [Display(Name = "Contact name"), StringLength(100)]
@@ -102,7 +103,7 @@ public class PatientProfileForm
     [RegularExpression(PatientProfile.MobilePattern, ErrorMessage = PatientProfile.MobileError)]
     public string? EmergencyContactPhone { get; set; }
 
-    [StringLength(500)]
+    [Display(Name = "Allergies"), StringLength(500)]
     public string? Allergies { get; set; }
 
     [Display(Name = "Medical notes"), StringLength(1000)]

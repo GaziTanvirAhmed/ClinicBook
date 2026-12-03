@@ -8,13 +8,13 @@ public class Doctor
 {
     public int Id { get; set; }
 
-    [Required, StringLength(100)]
+    [Display(Name = "Name"), Required, StringLength(100)]
     public string Name { get; set; } = "";
 
-    [Required, StringLength(60)]
+    [Display(Name = "Specialty"), Required, StringLength(60)]
     public string Specialty { get; set; } = "";
 
-    [StringLength(500)]
+    [Display(Name = "About"), StringLength(500)]
     public string? About { get; set; }
 
     [Display(Name = "Visiting hours"), Required, StringLength(100)]

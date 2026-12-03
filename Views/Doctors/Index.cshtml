@@ -1,35 +1,35 @@
 @model DoctorListViewModel
 @{
-    ViewData["Title"] = "Doctors";
+    ViewData["Title"] = T["Doctors"];
 }
 
-<h1 class="h3 mb-3">Our doctors</h1>
+<h1 class="h3 mb-3">@T["Our doctors"]</h1>
 
 @* method="get" puts the filter values in the URL, so a search can be shared or reloaded. *@
 <form method="get" asp-action="Index" class="row g-2 mb-4">
     <div class="col-md-5">
-        <label for="search" class="visually-hidden">Search by name</label>
-        <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="Search by name" />
+        <label for="search" class="visually-hidden">@T["Search by name"]</label>
+        <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="@T["Search by name"]" />
     </div>
     <div class="col-md-4">
-        <label for="specialty" class="visually-hidden">Specialty</label>
+        <label for="specialty" class="visually-hidden">@T["Specialty"]</label>
         <select id="specialty" name="specialty" class="form-select">
-            <option value="">All specialties</option>
+            <option value="">@T["All specialties"]</option>
             @foreach (var item in Model.Specialties)
             {
-                <option value="@item" selected="@(item == Model.Specialty)">@item</option>
+                <option value="@item" selected="@(item == Model.Specialty)">@T[item]</option>
             }
         </select>
     </div>
     <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
-        <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        <button type="submit" class="btn btn-primary flex-grow-1">@T["Search"]</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">@T["Clear"]</a>
     </div>
 </form>
 
 @if (Model.Doctors.Count == 0)
 {
-    <div class="alert alert-info">No doctors match your search.</div>
+    <div class="alert alert-info">@T["No doctors match your search."]</div>
 }
 
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
@@ -38,11 +38,11 @@
         <div class="col">
             <div class="card h-100 shadow-sm">
                 <div class="card-body d-flex flex-column">
-                    <h2 class="h5 card-title">@doctor.Name</h2>
-                    <p><span class="badge text-bg-info">@doctor.Specialty</span></p>
-                    <p class="mb-1 text-muted">@doctor.VisitingHours</p>
-                    <p class="fw-semibold">Fee: Tk @doctor.Fee</p>
-                    <a asp-action="Details" asp-route-id="@doctor.Id" class="btn btn-outline-primary mt-auto">View details</a>
+                    <h2 class="h5 card-title">@T[doctor.Name]</h2>
+                    <p><span class="badge text-bg-info">@T[doctor.Specialty]</span></p>
+                    <p class="mb-1 text-muted">@Lang.Digits(T[doctor.VisitingHours].Value)</p>
+                    <p class="fw-semibold">@T["Fee: Tk {0}", doctor.Fee]</p>
+                    <a asp-action="Details" asp-route-id="@doctor.Id" class="btn btn-outline-primary mt-auto">@T["View details"]</a>
                 </div>
             </div>
         </div>

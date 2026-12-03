@@ -171,7 +171,7 @@ body {
 }
 
 .bar-label {
-  flex: 0 0 5.5rem;
+  flex: 0 0 7rem;
   font-size: 0.9rem;
   color: #3b5166;
 }
@@ -385,4 +385,22 @@ body {
   .profile-header, .profile-card {
     padding: 1rem;
   }
+}
+
+
+/* ---- Bangla ---- */
+/* Bangla letters need a font that has them. These are on most phones and computers. */
+html[lang="bn"] body {
+  font-family: "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Kalpurush", "Segoe UI", sans-serif;
+  line-height: 1.7;
+}
+
+html[lang="bn"] .hero-title,
+html[lang="bn"] .auth-heading,
+html[lang="bn"] .section-title {
+  line-height: 1.4;
+}
+
+.lang-switch .btn {
+  white-space: nowrap;
 }

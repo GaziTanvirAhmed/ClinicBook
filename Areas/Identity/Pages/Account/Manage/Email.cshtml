@@ -2,34 +2,34 @@
 @model EmailModel
 @using Microsoft.AspNetCore.Identity.UI.V5.Pages.Account.Manage.Internal
 @{
-    ViewData["Title"] = "Email address";
+    ViewData["Title"] = T["Email address"];
 }
 
 <partial name="_StatusMessage" for="StatusMessage" />
 
 <section class="profile-card">
-    <h2 class="h6 text-uppercase text-secondary mb-3">Email address</h2>
+    <h2 class="h6 text-uppercase text-secondary mb-3">@T["Email address"]</h2>
     <form id="email-form" method="post" class="profile-narrow">
         <div asp-validation-summary="All" class="text-danger" role="alert"></div>
         <div class="mb-3">
-            <label asp-for="Email" class="form-label"></label>
+            <label asp-for="Email" class="form-label">@T["Email"]</label>
             <div class="input-group">
                 <input asp-for="Email" class="form-control" disabled />
                 @if (Model.IsEmailConfirmed)
                 {
-                    <span class="input-group-text text-success fw-semibold">Confirmed</span>
+                    <span class="input-group-text text-success fw-semibold">@T["Confirmed"]</span>
                 }
                 else
                 {
-                    <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-outline-secondary">Send confirmation email</button>
+                    <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-outline-secondary">@T["Send confirmation email"]</button>
                 }
             </div>
         </div>
         <div class="mb-3">
-            <label asp-for="Input.NewEmail" class="form-label"></label>
+            <label asp-for="Input.NewEmail" class="form-label">@T["New email"]</label>
             <input asp-for="Input.NewEmail" class="form-control" autocomplete="email" aria-required="true" />
             <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
         </div>
-        <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary">Change email</button>
+        <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary">@T["Change email"]</button>
     </form>
 </section>

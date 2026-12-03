@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Text;
 using System.Text.Encodings.Web;
 using ClinicBook.Data;
+using ClinicBook.Localization;
 using ClinicBook.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Localization;
 
 namespace ClinicBook.Areas.Identity.Pages.Account;
 
@@ -21,6 +23,7 @@ public class RegisterModel(
     SignInManager<IdentityUser> signInManager,
     IEmailSender emailSender,
     ApplicationDbContext db,
+    IStringLocalizer<SharedResource> t,
     ILogger<RegisterModel> logger) : PageModel
 {
     [BindProperty]
@@ -92,8 +95,8 @@ public class RegisterModel(
         code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
         var callbackUrl = Url.Page("/Account/ConfirmEmail", pageHandler: null,
             values: new { area = "Identity", userId = user.Id, code, returnUrl }, protocol: Request.Scheme);
-        await emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-            $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl!)}'>clicking here</a>.");
+        await emailSender.SendEmailAsync(Input.Email, t["Confirm your email"],
+            t["Please confirm your account by <a href='{0}'>clicking here</a>.", HtmlEncoder.Default.Encode(callbackUrl!)]);
 
         if (userManager.Options.SignIn.RequireConfirmedAccount)
             return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl });

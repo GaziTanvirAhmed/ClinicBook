@@ -1,9 +1,13 @@
+@using ClinicBook
+@using ClinicBook.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @inject ClinicBook.Services.ClinicProfile Clinic
 @{
     var clinic = await Clinic.GetAsync();
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@Lang.Current">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -27,42 +31,53 @@
                     <span>@clinic.Name</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="@T["Toggle navigation"]">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-xl-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">@T["Home"]</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Doctors" asp-action="Index">Doctors</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Doctors" asp-action="Index">@T["Doctors"]</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true && !User.IsInRole(ClinicBook.Data.AdminSetup.Role))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Appointments" asp-action="Index">My appointments</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Appointments" asp-action="Index">@T["My appointments"]</a>
                             </li>
                         }
                         @if (User.IsInRole(ClinicBook.Data.AdminSetup.Role))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Dashboard" asp-action="Index">@T["Dashboard"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="ManageDoctors" asp-action="Index">Manage doctors</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ManageDoctors" asp-action="Index">@T["Manage doctors"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="ManageAppointments" asp-action="Index">All appointments</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="ManageAppointments" asp-action="Index">@T["All appointments"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Patients" asp-action="Index">Patients</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Patients" asp-action="Index">@T["Patients"]</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Settings" asp-action="Index">Settings</a>
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Settings" asp-action="Index">@T["Settings"]</a>
                             </li>
                         }
                     </ul>
+                    <form class="lang-switch d-flex align-items-center me-xl-2" asp-area="" asp-controller="Language" asp-action="Set" method="post">
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        @if (Lang.IsBangla)
+                        {
+                            <button type="submit" name="lang" value="en" class="btn btn-sm btn-outline-secondary" lang="en" title="Switch to English">English</button>
+                        }
+                        else
+                        {
+                            <button type="submit" name="lang" value="bn" class="btn btn-sm btn-outline-secondary" lang="bn" title="বাংলায় দেখুন">বাংলা</button>
+                        }
+                    </form>
                     <partial name="_LoginPartial" />
                 </div>
             </div>
@@ -76,7 +91,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container d-flex flex-wrap justify-content-between gap-2">
-            <span>&copy; @DateTime.Now.Year @clinic.Name@(clinic.IsDefault ? " - Demo project" : "")</span>
+            <span>&copy; @Lang.Digits(DateTime.Now.Year.ToString()) @clinic.Name@(clinic.IsDefault ? " - " + T["Demo project"] : "")</span>
             @if (clinic.Phone != "" || clinic.Address != "")
             {
                 <span>@clinic.Phone@(clinic.Phone != "" && clinic.Address != "" ? " | " : "")@clinic.Address</span>
