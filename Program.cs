@@ -21,6 +21,18 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddErrorDescriber<LocalizedIdentityErrors>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// An admin who logs in lands on the dashboard instead of the public home page.
+// The sign-in event only marks the request; the redirect is changed just before it is sent.
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    var signedIn = options.Events.OnSignedIn;
+    options.Events.OnSignedIn = async context =>
+    {
+        await signedIn(context);
+        if (context.Principal?.IsInRole(AdminSetup.Role) == true) context.HttpContext.Items["AdminSignedIn"] = true;
+    };
+});
+
 // English and Bangla: see the Localization folder.
 builder.Services.AddControllersWithViews().AddBangla();
 
@@ -43,6 +55,19 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        if (context.Items.ContainsKey("AdminSignedIn") && context.Response.StatusCode == StatusCodes.Status302Found
+            && context.Response.Headers.Location.ToString() is "/" or "")
+        {
+            context.Response.Headers.Location = "/Dashboard";
+        }
+        return Task.CompletedTask;
+    });
+    await next();
+});
 app.UseBangla();
 
 // Authentication finds out who you are; authorization decides what you may open.
