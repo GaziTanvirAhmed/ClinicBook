@@ -35,6 +35,7 @@ else
                         <td class="text-end">@Lang.Num(doctor.Fee)</td>
                         <td class="text-end text-nowrap">
                             <a asp-controller="ManageSlots" asp-action="Index" asp-route-doctorId="@doctor.Id" class="btn btn-sm btn-outline-secondary">@T["Times"]</a>
+                            <a asp-controller="ManageOffDays" asp-action="Index" asp-route-doctorId="@doctor.Id" class="btn btn-sm btn-outline-secondary">@T["Days off"]</a>
                             <a asp-action="Edit" asp-route-id="@doctor.Id" class="btn btn-sm btn-outline-primary">@T["Edit"]</a>
                             <a asp-action="Delete" asp-route-id="@doctor.Id" class="btn btn-sm btn-outline-danger">@T["Delete"]</a>
                         </td>

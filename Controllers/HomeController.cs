@@ -19,8 +19,7 @@ public class HomeController(ApplicationDbContext db) : Controller
             DoctorCount = await db.Doctors.CountAsync(),
             Specialties = specialties,
             SpecialtyCount = specialties.Count,
-            FreeTimeCount = await db.TimeSlots.CountAsync(s => s.StartsAt > now
-                && !s.Appointments.Any(a => a.Status != AppointmentStatus.Cancelled)),
+            FreeTimeCount = await db.FreeSlots(now).CountAsync(),
             FeaturedDoctors = await db.Doctors.AsNoTracking().OrderBy(d => d.Id).Take(3).ToListAsync()
         };
         return View(model);

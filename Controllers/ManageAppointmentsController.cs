@@ -75,7 +75,7 @@ public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMa
         else
         {
             model.DoctorId = slot.DoctorId;
-            if (slot.StartsAt <= DateTime.Now || slot.IsBooked)
+            if (slot.StartsAt <= DateTime.Now || slot.IsBooked || await db.IsOffDayAsync(slot.DoctorId, slot.StartsAt))
             {
                 ModelState.AddModelError(nameof(model.SlotId), t["Sorry, that time is no longer available. Please choose another one."].Value);
             }
@@ -131,10 +131,9 @@ public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMa
         if (model.DoctorId > 0)
         {
             var now = DateTime.Now;
-            model.Slots = await db.TimeSlots.AsNoTracking().Include(s => s.Appointments)
-                .Where(s => s.DoctorId == model.DoctorId && s.StartsAt > now)
-                .OrderBy(s => s.StartsAt).Take(200).ToListAsync();
-            model.Slots = model.Slots.Where(s => !s.IsBooked).Take(60).ToList();
+            model.Slots = await db.FreeSlots(now).AsNoTracking()
+                .Where(s => s.DoctorId == model.DoctorId)
+                .OrderBy(s => s.StartsAt).Take(60).ToListAsync();
         }
     }
 

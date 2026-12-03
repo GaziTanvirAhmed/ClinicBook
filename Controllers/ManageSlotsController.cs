@@ -59,6 +59,11 @@ public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<Sha
         if (!await db.Doctors.AnyAsync(d => d.Id == doctorId)) return NotFound();
 
         var wanted = ModelState.IsValid ? schedule.BuildTimes(DateTime.Now) : [];
+
+        // Times on the doctor's days off are not made.
+        var offDays = await db.OffDays.AsNoTracking().Where(o => o.DoctorId == doctorId).ToListAsync();
+        var onOffDays = wanted.Count(w => offDays.Any(o => w >= o.FromDate && w < o.ToDate.AddDays(1)));
+        wanted = wanted.Where(w => !offDays.Any(o => w >= o.FromDate && w < o.ToDate.AddDays(1))).ToList();
         if (ModelState.IsValid && wanted.Count > ScheduleForm.MaxNewTimes)
         {
             ModelState.AddModelError("Schedule.Weeks", t["That makes {0} times. Please make at most {1} at once.", wanted.Count, ScheduleForm.MaxNewTimes].Value);
@@ -87,7 +92,8 @@ public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<Sha
                 try
                 {
                     await db.SaveChangesAsync();
-                    TempData["Message"] = t["Added {0} times.", fresh.Count].Value + (skipped > 0 ? " " + t["{0} already existed and were skipped.", skipped].Value : "");
+                    TempData["Message"] = t["Added {0} times.", fresh.Count].Value + (skipped > 0 ? " " + t["{0} already existed and were skipped.", skipped].Value : "")
+                        + (onOffDays > 0 ? " " + t["{0} fell on days off and were left out.", onOffDays].Value : "");
                     return RedirectToAction(nameof(Index), new { doctorId });
                 }
                 catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: SqliteUniqueError })
@@ -134,6 +140,7 @@ public class ManageSlotsController(ApplicationDbContext db, IStringLocalizer<Sha
             .OrderBy(s => s.StartsAt)
             .ToListAsync();
 
-        return new ManageSlotsViewModel { Doctor = doctor, Slots = slots, NewSlot = newSlot, Schedule = schedule };
+        var offDays = await db.OffDays.AsNoTracking().Where(o => o.DoctorId == doctorId && o.ToDate >= today).ToListAsync();
+        return new ManageSlotsViewModel { Doctor = doctor, Slots = slots, NewSlot = newSlot, Schedule = schedule, OffDays = offDays };
     }
 }

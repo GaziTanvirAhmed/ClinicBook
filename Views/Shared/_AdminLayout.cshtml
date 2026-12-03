@@ -63,7 +63,7 @@
                     @foreach (var item in items)
                     {
                         var active = string.Equals(current, item.Controller, StringComparison.OrdinalIgnoreCase)
-                            || (item.Controller == "ManageDoctors" && string.Equals(current, "ManageSlots", StringComparison.OrdinalIgnoreCase));
+                            || (item.Controller == "ManageDoctors" && (string.Equals(current, "ManageSlots", StringComparison.OrdinalIgnoreCase) || string.Equals(current, "ManageOffDays", StringComparison.OrdinalIgnoreCase)));
                         <a class="admin-link @(active ? "active" : "")" asp-area="" asp-controller="@item.Controller" asp-action="Index"
                            aria-current="@(active ? "page" : null)">
                             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">@Html.Raw(item.Icon)</svg>

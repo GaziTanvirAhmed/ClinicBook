@@ -8,7 +8,7 @@
 <a asp-controller="ManageDoctors" asp-action="Index" class="d-inline-block mb-3">&larr; @T["Manage doctors"]</a>
 
 <h1 class="h3 mb-1">@T["Time slots: {0}", T[Model.Doctor.Name].Value]</h1>
-<p class="text-secondary">@T["Visiting hours"]: @Lang.Digits(T[Model.Doctor.VisitingHours].Value)</p>
+<p class="text-secondary">@T["Visiting hours"]: @Lang.Digits(T[Model.Doctor.VisitingHours].Value) &middot; <a asp-controller="ManageOffDays" asp-action="Index" asp-route-doctorId="@Model.Doctor.Id">@T["Days off"]</a></p>
 
 <partial name="_Messages" />
 
@@ -95,9 +95,9 @@ else
                 {
                     <tr>
                         <td>@slot.StartsAt.ForDisplay()</td>
-                        <td>@T[slot.IsBooked ? "Booked" : slot.StartsAt <= DateTime.Now ? "Passed" : "Free"]</td>
+                        <td>@T[slot.IsBooked ? "Booked" : slot.StartsAt <= DateTime.Now ? "Passed" : Model.IsOff(slot.StartsAt) ? "Day off" : "Free"]</td>
                         <td class="text-end">
-                            @if (!slot.IsBooked && slot.StartsAt > DateTime.Now)
+                            @if (!slot.IsBooked && slot.StartsAt > DateTime.Now && !Model.IsOff(slot.StartsAt))
                             {
                                 <a asp-controller="ManageAppointments" asp-action="New" asp-route-slotId="@slot.Id" class="btn btn-sm btn-outline-primary">@T["Book"]</a>
                             }

@@ -42,12 +42,17 @@ public class DoctorsController(ApplicationDbContext db) : Controller
 
         // Free = in the future and without an appointment that is still active.
         var now = DateTime.Now;
-        var freeSlots = await db.TimeSlots.AsNoTracking()
-            .Where(s => s.DoctorId == id && s.StartsAt > now
-                && !s.Appointments.Any(a => a.Status != AppointmentStatus.Cancelled))
+        var freeSlots = await db.FreeSlots(now).AsNoTracking()
+            .Where(s => s.DoctorId == id)
             .OrderBy(s => s.StartsAt)
             .ToListAsync();
 
-        return View(new DoctorDetailsViewModel { Doctor = doctor, FreeSlots = freeSlots });
+        // Days off that are still to come, so patients know why there are no times.
+        var today = DateTime.Today;
+        var offDays = await db.OffDays.AsNoTracking()
+            .Where(o => o.DoctorId == id && o.ToDate >= today)
+            .OrderBy(o => o.FromDate).Take(10).ToListAsync();
+
+        return View(new DoctorDetailsViewModel { Doctor = doctor, FreeSlots = freeSlots, OffDays = offDays });
     }
 }

@@ -8,6 +8,9 @@ public class ManageSlotsViewModel
     public required List<TimeSlot> Slots { get; init; }
     public NewSlot NewSlot { get; init; } = new();
     public ScheduleForm Schedule { get; init; } = new();
+    public List<OffDay> OffDays { get; init; } = [];
+
+    public bool IsOff(DateTime time) => OffDays.Any(o => time >= o.FromDate && time < o.ToDate.AddDays(1));
 }
 
 public class NewSlot

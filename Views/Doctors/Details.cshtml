@@ -21,6 +21,19 @@
     </div>
 </div>
 
+@if (Model.OffDays.Count > 0)
+{
+    <div class="alert alert-warning">
+        <div class="fw-semibold">@T["The doctor is not available on these days:"]</div>
+        <ul class="mb-0">
+            @foreach (var off in Model.OffDays)
+            {
+                <li>@(off.FromDate == off.ToDate ? Lang.LongDate(off.FromDate) : Lang.LongDate(off.FromDate) + " - " + Lang.LongDate(off.ToDate))@(string.IsNullOrWhiteSpace(off.Reason) ? "" : " (" + T[off.Reason].Value + ")")</li>
+            }
+        </ul>
+    </div>
+}
+
 <h2 class="h5">@T["Book an appointment"]</h2>
 
 @if (Model.FreeSlots.Count == 0)

@@ -1,0 +1,82 @@
+@model OffDayPageModel
+@{
+    ViewData["Title"] = T["Days off"].Value;
+    string Range(OffDay o) => o.FromDate == o.ToDate
+        ? Lang.LongDate(o.FromDate)
+        : Lang.LongDate(o.FromDate) + " - " + Lang.LongDate(o.ToDate);
+}
+
+<a asp-controller="ManageDoctors" asp-action="Index" class="d-inline-block mb-3">&larr; @T["Manage doctors"]</a>
+
+<h1 class="h3 mb-1">@T["Days off: {0}", T[Model.Doctor.Name].Value]</h1>
+<p class="text-secondary">@T["On these days patients cannot book this doctor. Times that were already made are kept and can be booked again when the day off is removed."]</p>
+
+<partial name="_Messages" />
+
+<div class="panel mb-4">
+    <h2 class="h5">@T["Add a day off"]</h2>
+    <form asp-action="Add" asp-route-doctorId="@Model.Doctor.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3 align-items-start">
+            <div class="col-6 col-md-3">
+                <label asp-for="Form.From" class="form-label"></label>
+                <input asp-for="Form.From" type="date" class="form-control" />
+                <span asp-validation-for="Form.From" class="text-danger"></span>
+            </div>
+            <div class="col-6 col-md-3">
+                <label asp-for="Form.To" class="form-label"></label>
+                <input asp-for="Form.To" type="date" class="form-control" />
+                <div class="form-text">@T["Leave empty for one day."]</div>
+                <span asp-validation-for="Form.To" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Form.Reason" class="form-label"></label>
+                <input asp-for="Form.Reason" class="form-control" maxlength="100" />
+                <div class="form-text">@T["Patients see this on the doctor's page, for example Eid holiday."]</div>
+                <span asp-validation-for="Form.Reason" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-check mt-3">
+            <input asp-for="Form.CancelAppointments" class="form-check-input" />
+            <label asp-for="Form.CancelAppointments" class="form-check-label"></label>
+        </div>
+        <button type="submit" class="btn btn-primary mt-3">@T["Add day off"]</button>
+    </form>
+</div>
+
+@if (Model.OffDays.Count == 0)
+{
+    <div class="alert alert-info">@T["No days off coming up."]</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>@T["Days"]</th>
+                    <th>@T["Reason"]</th>
+                    <th class="text-end">@T["Action"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var off in Model.OffDays)
+                {
+                    <tr>
+                        <td>@Range(off)</td>
+                        <td>@off.Reason</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@off.Id" method="post" class="d-inline" data-confirm="@T["Remove this day off?"]">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">@T["Remove"]</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

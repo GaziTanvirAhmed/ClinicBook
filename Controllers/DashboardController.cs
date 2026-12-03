@@ -49,8 +49,7 @@ public class DashboardController(ApplicationDbContext db) : Controller
         {
             Today = todays,
             PendingCount = await db.Appointments.CountAsync(a => a.Status == AppointmentStatus.Pending && a.TimeSlot!.StartsAt > now),
-            FreeTimesNextWeek = await db.TimeSlots.CountAsync(s => s.StartsAt > now && s.StartsAt < weekEnd
-                && !s.Appointments.Any(a => a.Status != AppointmentStatus.Cancelled)),
+            FreeTimesNextWeek = await db.FreeSlots(now).CountAsync(s => s.StartsAt < weekEnd),
             NextWeekCount = nextWeekTimes.Count,
             NextDays = days,
             BusyDoctors = busy.Select(d => new DoctorCount(d.Name, d.Count)).ToList(),

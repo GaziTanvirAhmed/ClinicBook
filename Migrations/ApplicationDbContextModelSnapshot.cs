@@ -151,6 +151,32 @@ namespace ClinicBook.Migrations
                     b.ToTable("Doctors");
                 });
 
+            modelBuilder.Entity("ClinicBook.Models.OffDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("DoctorId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FromDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ToDate")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DoctorId", "FromDate");
+
+                    b.ToTable("OffDays");
+                });
+
             modelBuilder.Entity("ClinicBook.Models.PatientProfile", b =>
                 {
                     b.Property<string>("UserId")
@@ -436,6 +462,17 @@ namespace ClinicBook.Migrations
                     b.Navigation("TimeSlot");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ClinicBook.Models.OffDay", b =>
+                {
+                    b.HasOne("ClinicBook.Models.Doctor", "Doctor")
+                        .WithMany()
+                        .HasForeignKey("DoctorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Doctor");
                 });
 
             modelBuilder.Entity("ClinicBook.Models.PatientProfile", b =>

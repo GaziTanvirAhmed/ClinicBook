@@ -32,7 +32,7 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
     {
         var slot = await FindSlot(slotId);
         if (slot is null) return NotFound();
-        if (!IsFree(slot)) return SlotTaken(slot);
+        if (!await IsFreeAsync(slot)) return SlotTaken(slot);
 
         // Start from the patient's profile so they do not type the same things again.
         var profile = await db.PatientProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == UserId);
@@ -51,7 +51,7 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
         // Check again: the page may have been open for a long time.
         var slot = await FindSlot(model.SlotId);
         if (slot is null) return NotFound();
-        if (!IsFree(slot)) return SlotTaken(slot);
+        if (!await IsFreeAsync(slot)) return SlotTaken(slot);
 
         if (!ModelState.IsValid)
         {
@@ -119,7 +119,8 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
             .Include(s => s.Appointments)
             .FirstOrDefaultAsync(s => s.Id == id);
 
-    private static bool IsFree(TimeSlot slot) => slot.StartsAt > DateTime.Now && !slot.IsBooked;
+    private async Task<bool> IsFreeAsync(TimeSlot slot)
+        => slot.StartsAt > DateTime.Now && !slot.IsBooked && !await db.IsOffDayAsync(slot.DoctorId, slot.StartsAt);
 
     private RedirectToActionResult SlotTaken(TimeSlot slot)
     {

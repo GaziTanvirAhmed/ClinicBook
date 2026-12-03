@@ -11,6 +11,16 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Appointment> Appointments => Set<Appointment>();
     public DbSet<ClinicSettings> ClinicSettings => Set<ClinicSettings>();
     public DbSet<PatientProfile> PatientProfiles => Set<PatientProfile>();
+    public DbSet<OffDay> OffDays => Set<OffDay>();
+
+    // Free = in the future, no active appointment, and not on one of the doctor's days off.
+    // Every place that shows or counts free times uses this, so they always agree.
+    public IQueryable<TimeSlot> FreeSlots(DateTime now) => TimeSlots.Where(s => s.StartsAt > now
+        && !s.Appointments.Any(a => a.Status != AppointmentStatus.Cancelled)
+        && !OffDays.Any(o => o.DoctorId == s.DoctorId && s.StartsAt >= o.FromDate && s.StartsAt < o.ToDate.AddDays(1)));
+
+    public Task<bool> IsOffDayAsync(int doctorId, DateTime time)
+        => OffDays.AnyAsync(o => o.DoctorId == doctorId && time >= o.FromDate && time < o.ToDate.AddDays(1));
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -20,6 +30,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<TimeSlot>()
             .HasIndex(s => new { s.DoctorId, s.StartsAt })
             .IsUnique();
+
+        builder.Entity<OffDay>(off =>
+        {
+            off.Property(o => o.Reason).HasMaxLength(100);
+            off.HasOne(o => o.Doctor).WithMany().HasForeignKey(o => o.DoctorId).OnDelete(DeleteBehavior.Cascade);
+            off.HasIndex(o => new { o.DoctorId, o.FromDate });
+        });
 
         builder.Entity<PatientProfile>(profile =>
         {

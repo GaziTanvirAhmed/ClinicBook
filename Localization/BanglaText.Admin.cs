@@ -86,6 +86,31 @@ public static partial class BanglaText
         w["Walk-in"] = "সরাসরি";
         w["Book"] = "বুক করুন";
 
+        // ---- days off ----
+        w["Days off"] = "ছুটির দিন";
+        w["Day off"] = "ছুটি";
+        w["Days off: {0}"] = "ছুটির দিন: {0}";
+        w["On these days patients cannot book this doctor. Times that were already made are kept and can be booked again when the day off is removed."] = "এই দিনগুলোতে রোগীরা এই ডাক্তারকে বুক করতে পারবেন না। আগে বানানো সময়গুলো থেকে যায়, ছুটি সরালে আবার বুক করা যাবে।";
+        w["Add a day off"] = "ছুটির দিন যোগ করুন";
+        w["Add day off"] = "ছুটি যোগ করুন";
+        w["From date"] = "শুরুর তারিখ";
+        w["To date"] = "শেষ তারিখ";
+        w["Reason"] = "কারণ";
+        w["Leave empty for one day."] = "এক দিনের জন্য ফাঁকা রাখুন।";
+        w["Patients see this on the doctor's page, for example Eid holiday."] = "রোগীরা ডাক্তারের পাতায় এটি দেখেন, যেমন ঈদের ছুটি।";
+        w["Cancel the appointments on these days and email the patients"] = "এই দিনগুলোর অ্যাপয়েন্টমেন্ট বাতিল করুন এবং রোগীদের ইমেইল করুন";
+        w["No days off coming up."] = "সামনে কোনো ছুটির দিন নেই।";
+        w["Remove"] = "সরান";
+        w["Remove this day off?"] = "এই ছুটি সরাবেন?";
+        w["Day off added."] = "ছুটির দিন যোগ করা হয়েছে।";
+        w["Day off added. {0} appointments were cancelled and the patients were emailed."] = "ছুটির দিন যোগ করা হয়েছে। {0}টি অ্যাপয়েন্টমেন্ট বাতিল হয়েছে এবং রোগীদের ইমেইল করা হয়েছে।";
+        w["Day off added, but {0} appointments on these days are still active. Review them in All appointments."] = "ছুটির দিন যোগ করা হয়েছে, কিন্তু এই দিনগুলোতে {0}টি অ্যাপয়েন্টমেন্ট এখনও চালু আছে। \"সব অ্যাপয়েন্টমেন্ট\" থেকে দেখে নিন।";
+        w["Day off removed. The free times on those days can be booked again."] = "ছুটি সরানো হয়েছে। ওই দিনগুলোর ফাঁকা সময় আবার বুক করা যাবে।";
+        w["{0} fell on days off and were left out."] = "{0}টি ছুটির দিনে পড়ায় বাদ দেওয়া হয়েছে।";
+        w["The doctor is not available on these days:"] = "ডাক্তার এই দিনগুলোতে থাকবেন না:";
+        w["The last day cannot be before the first day."] = "শেষ দিন প্রথম দিনের আগে হতে পারে না।";
+        w["A day off can be at most one year long."] = "ছুটি সর্বোচ্চ এক বছরের হতে পারে।";
+
         // ---- doctors ----
         w["Add doctor"] = "ডাক্তার যোগ করুন";
         w["Edit doctor"] = "ডাক্তারের তথ্য বদলান";
