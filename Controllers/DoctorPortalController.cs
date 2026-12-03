@@ -29,7 +29,7 @@ public class DoctorPortalController(ApplicationDbContext db, DoctorAccess access
         var model = new DoctorHomeViewModel
         {
             Doctor = doctor,
-            Today = await mine.Include(a => a.TimeSlot)
+            Today = await mine.Include(a => a.TimeSlot).Include(a => a.Prescription)
                 .Where(a => a.TimeSlot!.StartsAt >= today && a.TimeSlot.StartsAt < today.AddDays(1))
                 .OrderBy(a => a.TimeSlot!.StartsAt).ThenBy(a => a.Id).ToListAsync(),
             PendingCount = await mine.CountAsync(a => a.Status == AppointmentStatus.Pending && a.TimeSlot!.StartsAt > now),
@@ -56,7 +56,7 @@ public class DoctorPortalController(ApplicationDbContext db, DoctorAccess access
         var ordered = past
             ? query.OrderByDescending(a => a.TimeSlot!.StartsAt).ThenBy(a => a.Id)
             : query.OrderBy(a => a.TimeSlot!.StartsAt).ThenBy(a => a.Id);
-        var items = await ordered.Include(a => a.TimeSlot).Skip((page - 1) * PageSize).Take(PageSize).ToListAsync();
+        var items = await ordered.Include(a => a.TimeSlot).Include(a => a.Prescription).Skip((page - 1) * PageSize).Take(PageSize).ToListAsync();
         return View(new DoctorAppointmentsViewModel { Doctor = doctor, Items = items, Past = past, Page = page, Pages = pages, Total = total });
     }
 
@@ -65,7 +65,7 @@ public class DoctorPortalController(ApplicationDbContext db, DoctorAccess access
     {
         if (await OwnDoctorAsync() is not { } doctor) return View("NoProfile");
 
-        var appointment = await db.Appointments.AsNoTracking().Include(a => a.TimeSlot)
+        var appointment = await db.Appointments.AsNoTracking().Include(a => a.TimeSlot).Include(a => a.Prescription)
             .FirstOrDefaultAsync(a => a.Id == id && a.TimeSlot!.DoctorId == doctor.Id);
         if (appointment is null) return NotFound();
 
@@ -75,7 +75,7 @@ public class DoctorPortalController(ApplicationDbContext db, DoctorAccess access
         {
             profile = await db.PatientProfiles.AsNoTracking().FirstOrDefaultAsync(p => p.UserId == userId);
             // The history is only the visits with this doctor, not the visits to other doctors.
-            history = await db.Appointments.AsNoTracking().Include(a => a.TimeSlot)
+            history = await db.Appointments.AsNoTracking().Include(a => a.TimeSlot).Include(a => a.Prescription)
                 .Where(a => a.UserId == userId && a.TimeSlot!.DoctorId == doctor.Id)
                 .OrderByDescending(a => a.TimeSlot!.StartsAt).ToListAsync();
         }

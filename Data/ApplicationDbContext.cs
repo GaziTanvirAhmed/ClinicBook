@@ -9,6 +9,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Doctor> Doctors => Set<Doctor>();
     public DbSet<TimeSlot> TimeSlots => Set<TimeSlot>();
     public DbSet<Appointment> Appointments => Set<Appointment>();
+    public DbSet<Prescription> Prescriptions => Set<Prescription>();
+    public DbSet<PrescriptionItem> PrescriptionItems => Set<PrescriptionItem>();
     public DbSet<ClinicSettings> ClinicSettings => Set<ClinicSettings>();
     public DbSet<PatientProfile> PatientProfiles => Set<PatientProfile>();
     public DbSet<OffDay> OffDays => Set<OffDay>();
@@ -83,6 +85,30 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             appointment.HasIndex(a => a.TimeSlotId)
                 .IsUnique()
                 .HasFilter($"\"Status\" <> {(int)AppointmentStatus.Cancelled}");
+        });
+
+        builder.Entity<Prescription>(prescription =>
+        {
+            prescription.Property(p => p.Complaint).HasMaxLength(1000);
+            prescription.Property(p => p.Diagnosis).HasMaxLength(1000);
+            prescription.Property(p => p.Advice).HasMaxLength(1000);
+
+            // One prescription per appointment (this makes the AppointmentId index unique).
+            // It goes away with its appointment.
+            prescription.HasOne(p => p.Appointment).WithOne(a => a.Prescription)
+                .HasForeignKey<Prescription>(p => p.AppointmentId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        builder.Entity<PrescriptionItem>(item =>
+        {
+            item.Property(i => i.Medicine).HasMaxLength(100);
+            item.Property(i => i.Dose).HasMaxLength(50);
+            item.Property(i => i.Frequency).HasMaxLength(50);
+            item.Property(i => i.Duration).HasMaxLength(50);
+            item.Property(i => i.Instructions).HasMaxLength(200);
+            item.HasOne(i => i.Prescription).WithMany(p => p.Items)
+                .HasForeignKey(i => i.PrescriptionId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

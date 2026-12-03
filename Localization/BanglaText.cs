@@ -304,8 +304,10 @@ public static partial class BanglaText
         };
 
         AddAdminWords(w);
+        AddPrescriptionWords(w);
         return w;
     }
 
     static partial void AddAdminWords(Dictionary<string, string> w);
+    static partial void AddPrescriptionWords(Dictionary<string, string> w);
 }

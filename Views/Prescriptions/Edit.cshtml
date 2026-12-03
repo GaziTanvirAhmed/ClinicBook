@@ -1,0 +1,96 @@
+@model PrescriptionEditViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = T["Prescription"].Value;
+    var a = Model.Appointment;
+    var f = Model.Form;
+    var rows = Math.Min(Prescription.MaxMedicines, Math.Max(f.Items.Count + 1, 4));
+    string Err(string key) => ViewData.ModelState.TryGetValue(key, out var e) ? e.Errors.FirstOrDefault()?.ErrorMessage ?? "" : "";
+    string Val(int i, Func<PrescriptionItemForm, string?> get) => i < f.Items.Count ? get(f.Items[i]) ?? "" : "";
+}
+
+<a asp-controller="DoctorPortal" asp-action="Appointments" asp-route-past="@(a.TimeSlot!.StartsAt.Date < DateTime.Today)" class="d-inline-block mb-3">&larr; @T["My appointments"]</a>
+
+<h1 class="h3 mb-1">@T["Prescription"]</h1>
+<p class="text-secondary">
+    @a.PatientName &middot; @a.TimeSlot!.StartsAt.ForDisplay()
+    &middot; <a asp-controller="DoctorPortal" asp-action="Patient" asp-route-id="@a.Id">@T["Patient info"]</a>
+    @if (Model.Exists)
+    {
+        <text> &middot; </text><a asp-action="Show" asp-route-id="@a.Id">@T["View and print"]</a>
+    }
+</p>
+
+<partial name="_Messages" />
+
+<form asp-action="Edit" asp-route-id="@a.Id" method="post" class="panel">
+    @if (Err("") is { Length: > 0 } general)
+    {
+        <div class="alert alert-danger">@general</div>
+    }
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label for="Complaint" class="form-label">@T["Complaints"]</label>
+            <textarea id="Complaint" name="Complaint" class="form-control" rows="3" maxlength="1000">@f.Complaint</textarea>
+            <span class="text-danger">@Err("Complaint")</span>
+        </div>
+        <div class="col-md-6">
+            <label for="Diagnosis" class="form-label">@T["Diagnosis"]</label>
+            <textarea id="Diagnosis" name="Diagnosis" class="form-control" rows="3" maxlength="1000">@f.Diagnosis</textarea>
+            <span class="text-danger">@Err("Diagnosis")</span>
+        </div>
+    </div>
+
+    <h2 class="h5 mt-4">@T["Medicines"]</h2>
+    <div class="rx-rows" data-rx-rows data-max="@Prescription.MaxMedicines">
+        @for (var i = 0; i < rows; i++)
+        {
+            <div class="rx-row" data-rx-row>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label small mb-0">@T["Medicine name"]</label>
+                        <input name="Items[@i].Medicine" value="@Val(i, x => x.Medicine)" class="form-control" maxlength="100" />
+                        <span class="text-danger small">@Err($"Items[{i}].Medicine")</span>
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small mb-0">@T["Dose"]</label>
+                        <input name="Items[@i].Dose" value="@Val(i, x => x.Dose)" class="form-control" maxlength="50" placeholder="@T["500 mg"]" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small mb-0">@T["How often"]</label>
+                        <input name="Items[@i].Frequency" value="@Val(i, x => x.Frequency)" class="form-control" maxlength="50" placeholder="1+0+1" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small mb-0">@T["For how long"]</label>
+                        <input name="Items[@i].Duration" value="@Val(i, x => x.Duration)" class="form-control" maxlength="50" placeholder="@T["7 days"]" />
+                    </div>
+                    <div class="col-6 col-md-2">
+                        <label class="form-label small mb-0">@T["Instructions"]</label>
+                        <input name="Items[@i].Instructions" value="@Val(i, x => x.Instructions)" class="form-control" maxlength="200" placeholder="@T["After food"]" />
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    @if (rows < Prescription.MaxMedicines)
+    {
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" data-rx-add>@T["Add another medicine"]</button>
+    }
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-8">
+            <label for="Advice" class="form-label">@T["Advice"]</label>
+            <textarea id="Advice" name="Advice" class="form-control" rows="3" maxlength="1000">@f.Advice</textarea>
+            <span class="text-danger">@Err("Advice")</span>
+        </div>
+        <div class="col-md-4">
+            <label for="FollowUpDate" class="form-label">@T["Follow-up date"]</label>
+            <input id="FollowUpDate" name="FollowUpDate" type="date" class="form-control" value="@f.FollowUpDate?.ToString("yyyy-MM-dd")" min="@a.TimeSlot.StartsAt.ToString("yyyy-MM-dd")" />
+            <span class="text-danger">@Err("FollowUpDate")</span>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-4">@T["Save prescription"]</button>
+    <a asp-controller="DoctorPortal" asp-action="Appointments" class="btn btn-outline-secondary mt-4">@T["Cancel"]</a>
+</form>

@@ -24,6 +24,7 @@ public class AppointmentsController(ApplicationDbContext db, AppointmentMailer m
     public async Task<IActionResult> Index()
         => View(await db.Appointments.AsNoTracking()
             .Include(a => a.TimeSlot!).ThenInclude(s => s.Doctor)
+            .Include(a => a.Prescription)
             .Where(a => a.UserId == UserId)
             .OrderByDescending(a => a.TimeSlot!.StartsAt)
             .ToListAsync());

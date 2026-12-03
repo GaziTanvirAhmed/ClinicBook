@@ -40,6 +40,13 @@ This is a demo project. All doctors, patients and phone numbers are made up.
 - Sees only their own appointments, with the patient's profile and history with that doctor
 - Confirms or cancels their own appointments (the patient gets an email)
 - Manages their own visit times and days off; other doctors' data and the admin screens are not reachable
+- Writes a prescription for a confirmed visit (from the day of the visit): complaints, diagnosis, up to 15 medicines (dose, how often, how long, instructions), advice and a follow-up date. It can be changed later
+
+**Prescriptions**
+
+- The patient reads and prints their own prescriptions from "My appointments"; the doctor and the admin can read and print them too. Nobody else can open one (it answers "not found")
+- The printed sheet shows the clinic name, doctor, patient, medicines and a signature line; menus are hidden when printing
+- Prescriptions for walk-in patients without an account are kept and shown to the doctor and admin only
 
 | Choose a time | Book it |
 |---|---|

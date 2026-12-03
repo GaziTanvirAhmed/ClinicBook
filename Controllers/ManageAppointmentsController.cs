@@ -34,6 +34,7 @@ public class ManageAppointmentsController(ApplicationDbContext db, AppointmentMa
 
         var items = await query
             .Include(a => a.TimeSlot!).ThenInclude(s => s.Doctor)
+            .Include(a => a.Prescription)
             .OrderBy(a => a.TimeSlot!.StartsAt).ThenBy(a => a.Id)
             .Skip((page - 1) * PageSize).Take(PageSize)
             .ToListAsync();

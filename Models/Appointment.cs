@@ -34,4 +34,7 @@ public class Appointment
 
     // When the reminder email was sent. Empty means not sent yet.
     public DateTime? ReminderSentAt { get; set; }
+
+    // What the doctor wrote after the visit, if anything.
+    public Prescription? Prescription { get; set; }
 }

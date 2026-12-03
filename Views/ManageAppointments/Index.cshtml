@@ -102,6 +102,10 @@ else
                         <td>@appointment.Phone</td>
                         <td><partial name="_StatusBadge" model="appointment.Status" /></td>
                         <td class="text-end text-nowrap">
+                            @if (appointment.Prescription is not null)
+                            {
+                                <a asp-controller="Prescriptions" asp-action="Show" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-secondary">@T["Prescription"]</a>
+                            }
                             @if (appointment.Status == AppointmentStatus.Pending)
                             {
                                 <form asp-action="Confirm" asp-route-id="@appointment.Id" method="post" class="d-inline">

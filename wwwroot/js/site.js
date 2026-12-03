@@ -16,3 +16,27 @@ document.addEventListener('submit', function (event) {
     var message = event.target.getAttribute && event.target.getAttribute('data-confirm');
     if (message && !confirm(message)) event.preventDefault();
 });
+
+// Print button of the prescription page.
+document.querySelectorAll('[data-print]').forEach(function (button) {
+    button.addEventListener('click', function () { window.print(); });
+});
+
+// "Add another medicine" on the prescription form: copies the last line with the next number.
+document.querySelectorAll('[data-rx-add]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var holder = document.querySelector('[data-rx-rows]');
+        var rows = holder.querySelectorAll('[data-rx-row]');
+        var max = parseInt(holder.getAttribute('data-max'), 10);
+        if (rows.length >= max) return;
+        var copy = rows[rows.length - 1].cloneNode(true);
+        var next = rows.length;
+        copy.querySelectorAll('input').forEach(function (input) {
+            input.name = input.name.replace(/Items\[\d+\]/, 'Items[' + next + ']');
+            input.value = '';
+        });
+        copy.querySelectorAll('.text-danger').forEach(function (span) { span.textContent = ''; });
+        holder.appendChild(copy);
+        if (rows.length + 1 >= max) button.remove();
+    });
+});

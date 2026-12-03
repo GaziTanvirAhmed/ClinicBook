@@ -19,7 +19,11 @@
                     <td>@T[appointment.TimeSlot.Doctor!.Name]</td>
                     <td>@appointment.PatientName</td>
                     <td><partial name="_StatusBadge" model="appointment.Status" /></td>
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
+                        @if (appointment.Prescription is not null)
+                        {
+                            <a asp-controller="Prescriptions" asp-action="Show" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary">@T["Prescription"]</a>
+                        }
                         @if (appointment.Status != AppointmentStatus.Cancelled && appointment.TimeSlot.StartsAt > DateTime.Now)
                         {
                             <a asp-controller="Appointments" asp-action="Reschedule" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary">@T["Move"]</a>

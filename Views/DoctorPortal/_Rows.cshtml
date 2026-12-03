@@ -25,6 +25,14 @@
                     <td><partial name="_StatusBadge" model="appointment.Status" /></td>
                     <td class="text-end text-nowrap">
                         <a asp-action="Patient" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-secondary">@T["Patient info"]</a>
+                        @if (appointment.Prescription is not null)
+                        {
+                            <a asp-controller="Prescriptions" asp-action="Show" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-primary">@T["Prescription"]</a>
+                        }
+                        else if (appointment.Status == AppointmentStatus.Confirmed && appointment.TimeSlot.StartsAt.Date <= DateTime.Today)
+                        {
+                            <a asp-controller="Prescriptions" asp-action="Edit" asp-route-id="@appointment.Id" class="btn btn-sm btn-primary">@T["Write prescription"]</a>
+                        }
                         @if (future && appointment.Status == AppointmentStatus.Pending)
                         {
                             <form asp-action="Confirm" asp-route-id="@appointment.Id" method="post" class="d-inline">

@@ -1,0 +1,103 @@
+@model PrescriptionViewModel
+@inject ClinicBook.Services.ClinicProfile Clinic
+@{
+    Layout = Model.Staff ? "_AdminLayout" : "_Layout";
+    ViewData["Title"] = T["Prescription"].Value;
+    var clinic = await Clinic.GetAsync();
+    var rx = Model.Prescription;
+    var a = Model.Appointment;
+    var p = Model.Profile;
+    var age = p?.Age(DateOnly.FromDateTime(a.TimeSlot!.StartsAt));
+}
+
+<div class="no-print mb-3 d-flex flex-wrap gap-2 align-items-center">
+    @if (Model.Staff && User.IsInRole(ClinicBook.Data.AdminSetup.DoctorRole))
+    {
+        <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-outline-primary btn-sm">@T["Edit prescription"]</a>
+        <a asp-controller="DoctorPortal" asp-action="Appointments" asp-route-past="@(a.TimeSlot!.StartsAt.Date < DateTime.Today)" class="btn btn-outline-secondary btn-sm">&larr; @T["My appointments"]</a>
+    }
+    else if (Model.Staff)
+    {
+        <a asp-controller="ManageAppointments" asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; @T["All appointments"]</a>
+    }
+    else
+    {
+        <a asp-controller="Appointments" asp-action="Index" class="btn btn-outline-secondary btn-sm">&larr; @T["My appointments"]</a>
+    }
+    <button type="button" class="btn btn-primary btn-sm ms-auto" data-print>@T["Print"]</button>
+</div>
+
+<partial name="_Messages" />
+
+<article class="rx-sheet">
+    <header class="rx-head">
+        <div>
+            <div class="rx-clinic">@clinic.Name</div>
+            @if (!string.IsNullOrWhiteSpace(clinic.Address)) { <div class="small text-secondary">@clinic.Address</div> }
+            @if (!string.IsNullOrWhiteSpace(clinic.Phone)) { <div class="small text-secondary">@clinic.Phone</div> }
+        </div>
+        <div class="text-end">
+            <div class="fw-semibold">@T[Model.Doctor.Name]</div>
+            <div class="small text-secondary">@T[Model.Doctor.Specialty]</div>
+        </div>
+    </header>
+
+    <dl class="rx-patient">
+        <div><dt>@T["Patient"]</dt><dd>@a.PatientName</dd></div>
+        @if (age is { } years) { <div><dt>@T["Age"]</dt><dd>@T["{0} years", years]</dd></div> }
+        @if (p?.Gender is { } gender) { <div><dt>@T["Gender"]</dt><dd>@T[gender.ToString()]</dd></div> }
+        <div><dt>@T["Date"]</dt><dd>@Lang.LongDate(a.TimeSlot!.StartsAt)</dd></div>
+    </dl>
+
+    @if (!string.IsNullOrWhiteSpace(rx.Complaint))
+    {
+        <section><h2 class="rx-h">@T["Complaints"]</h2><p class="rx-text">@rx.Complaint</p></section>
+    }
+    @if (!string.IsNullOrWhiteSpace(rx.Diagnosis))
+    {
+        <section><h2 class="rx-h">@T["Diagnosis"]</h2><p class="rx-text">@rx.Diagnosis</p></section>
+    }
+
+    @if (rx.Items.Count > 0)
+    {
+        <section>
+            <h2 class="rx-h"><span class="rx-symbol">&#8478;</span> @T["Medicines"]</h2>
+            <div class="table-responsive">
+                <table class="table rx-table">
+                    <thead>
+                        <tr><th>#</th><th>@T["Medicine name"]</th><th>@T["Dose"]</th><th>@T["How often"]</th><th>@T["For how long"]</th><th>@T["Instructions"]</th></tr>
+                    </thead>
+                    <tbody>
+                        @{ var n = 0; }
+                        @foreach (var item in rx.Items)
+                        {
+                            n++;
+                            <tr>
+                                <td>@Lang.Num(n)</td>
+                                <td class="fw-semibold">@item.Medicine</td>
+                                <td>@item.Dose</td>
+                                <td>@item.Frequency</td>
+                                <td>@item.Duration</td>
+                                <td>@item.Instructions</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(rx.Advice))
+    {
+        <section><h2 class="rx-h">@T["Advice"]</h2><p class="rx-text">@rx.Advice</p></section>
+    }
+    @if (rx.FollowUpDate is { } follow)
+    {
+        <p class="rx-follow"><strong>@T["Follow-up date"]:</strong> @Lang.LongDate(follow)</p>
+    }
+
+    <footer class="rx-foot">
+        <div class="small text-secondary">@T["Written on {0}", Lang.DateTime(rx.UpdatedAt)]</div>
+        <div class="rx-sign">@T[Model.Doctor.Name]</div>
+    </footer>
+</article>

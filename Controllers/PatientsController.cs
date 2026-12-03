@@ -81,6 +81,7 @@ public class PatientsController(ApplicationDbContext db) : Controller
         var now = DateTime.Now;
         var appointments = await db.Appointments.AsNoTracking()
             .Include(a => a.TimeSlot!).ThenInclude(s => s.Doctor)
+            .Include(a => a.Prescription)
             .Where(a => a.UserId == id)
             .OrderByDescending(a => a.TimeSlot!.StartsAt)
             .ToListAsync();

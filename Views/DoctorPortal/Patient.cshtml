@@ -30,7 +30,7 @@ else
 <h2 class="h5 mt-4">@T["Visits with you"]</h2>
 <div class="table-responsive">
     <table class="table align-middle">
-        <thead><tr><th>@T["Time"]</th><th>@T["Patient"]</th><th>@T["Status"]</th></tr></thead>
+        <thead><tr><th>@T["Time"]</th><th>@T["Patient"]</th><th>@T["Status"]</th><th class="text-end">@T["Prescription"]</th></tr></thead>
         <tbody>
             @foreach (var h in Model.History)
             {
@@ -38,6 +38,16 @@ else
                     <td>@h.TimeSlot!.StartsAt.ForDisplay()</td>
                     <td>@h.PatientName</td>
                     <td><partial name="_StatusBadge" model="h.Status" /></td>
+                    <td class="text-end">
+                        @if (h.Prescription is not null)
+                        {
+                            <a asp-controller="Prescriptions" asp-action="Show" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">@T["View"]</a>
+                        }
+                        else if (h.Status == AppointmentStatus.Confirmed && h.TimeSlot.StartsAt.Date <= DateTime.Today)
+                        {
+                            <a asp-controller="Prescriptions" asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-primary">@T["Write prescription"]</a>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>

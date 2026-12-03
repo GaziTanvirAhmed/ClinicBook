@@ -49,6 +49,7 @@ else
                 <th>@T["Patient"]</th>
                 <th>@T["Mobile"]</th>
                 <th>@T["Status"]</th>
+                <th class="text-end">@T["Prescription"]</th>
             </tr>
         </thead>
         <tbody>
@@ -60,6 +61,12 @@ else
                     <td>@appointment.PatientName</td>
                     <td>@appointment.Phone</td>
                     <td><partial name="_StatusBadge" model="appointment.Status" /></td>
+                    <td class="text-end">
+                        @if (appointment.Prescription is not null)
+                        {
+                            <a asp-controller="Prescriptions" asp-action="Show" asp-route-id="@appointment.Id" class="btn btn-sm btn-outline-secondary">@T["View"]</a>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>
