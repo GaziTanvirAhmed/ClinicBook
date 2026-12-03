@@ -42,6 +42,11 @@ public static partial class BanglaText
         w["Thu"] = "বৃহস্পতি";
         w["Fri"] = "শুক্র";
 
+        // ---- admin side menu ----
+        w["Admin"] = "অ্যাডমিন";
+        w["Admin menu"] = "অ্যাডমিন মেনু";
+        w["View website"] = "ওয়েবসাইট দেখুন";
+
         // ---- dashboard ----
         w["Appointments today"] = "আজকের অ্যাপয়েন্টমেন্ট";
         w["Waiting for confirmation"] = "নিশ্চিতের অপেক্ষায়";
